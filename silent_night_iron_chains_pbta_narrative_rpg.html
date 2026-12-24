@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Night, Iron Chains — REBUILT v1.3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#090c12',
+            vellum: '#131822',
+            vellumLight: '#1a2130',
+            crimson: '#c92a2a',
+            crimsonDark: '#8a1c1c',
+            antiqueGold: '#d4af37',
+            amberWarn: '#e08e26'
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            serif: ['Crimson Pro', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090c12;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090c12; }
+    ::-webkit-scrollbar-thumb { background: #293346; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    .story-card {
+      background: linear-gradient(165deg, #161c27 0%, #10151e 100%);
+      box-shadow: 0 14px 42px -10px rgba(0, 0, 0, 0.85), 0 0 26px rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+    }
+    .choice-btn { transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: rgba(212, 175, 55, 0.7);
+      background-color: rgba(212, 175, 55, 0.09);
+    }
+    .die-face {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1e2635, #10151f);
+      border: 2px solid #d4af37;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65), inset 0 1px 1px rgba(255,255,255,0.12);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 10px;
+      gap: 4px;
+    }
+    .die-rolling { animation: tumble 0.42s infinite linear; }
+    @keyframes tumble {
+      0% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(11deg) scale(0.95); }
+      50% { transform: rotate(-11deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(0.97); }
+      100% { transform: rotate(0deg) scale(1.05); }
+    }
+    .pip {
+      width: 10px; height: 10px; border-radius: 9999px;
+      background-color: #f8fafc; margin: auto;
+      box-shadow: 0 0 6px rgba(212, 175, 55, 0.65);
+    }
+    .pip.crimson-pip {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+    }
+    .fade-in-scene { animation: fadeScene 0.32s ease-out forwards; }
+    @keyframes fadeScene {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #snow-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; opacity: 0.42;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-antiqueGold/30 selection:text-white">
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="relative z-20 border-b border-slate-800/90 bg-midnight/95 backdrop-blur-md sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-crimson/20 border border-crimson/50 flex items-center justify-center text-antiqueGold shadow-inner">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 4c1 3 3 5 5 5M20 4c-1 3-3 5-5 5" stroke="#c92a2a" stroke-linecap="round"/>
+            <path d="M18 14c0-3.3-2.7-6-6-6s-6 2.7-6 6c0 2.5-1.5 4-2 4h16c-.5 0-2-1.5-2-4Z"/>
+            <path d="M10 20a2 2 0 0 0 4 0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-slate-100 uppercase">
+              Silent Night, <span class="text-crimson">Iron Chains</span>
+            </h1>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold tracking-wider bg-antiqueGold text-midnight shadow-[0_0_12px_rgba(212,175,55,0.45)]">
+              REBUILT v1.3
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 tracking-wide">
+            PbtA Holiday Gothic Noir &bull; 60 Scenes &bull; 13 Endings &bull; 11 Mythic Echoes &bull; Rewind Memory
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <button onclick="openTrackerModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-antiqueGold/60 bg-antiqueGold/10 hover:bg-antiqueGold/20 text-antiqueGold flex items-center gap-1.5 transition">
+          <span>&#9733; Case Tracker</span>
+          <span id="header-tracker-pill" class="px-1.5 py-0.2 rounded bg-midnight text-[10px] font-mono text-slate-200">0/60</span>
+        </button>
+
+        <button id="btn-audio" onclick="toggleAudio()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-vellum hover:border-antiqueGold/60 text-slate-300 flex items-center gap-1.5 transition">
+          <span id="audio-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="audio-label">Audio: OFF</span>
+        </button>
+
+        <button id="btn-rewind" onclick="rewindLastChoice()" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amberWarn/50 bg-amberWarn/10 hover:bg-amberWarn/20 text-amber-200 disabled:opacity-40 disabled:pointer-events-none transition" title="Undo previous choice while preserving Choice Memory">
+          &#8630; Rewind
+        </button>
+
+        <button onclick="openSaveModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-vellum hover:border-antiqueGold/60 text-slate-300 transition">
+          Save / Load
+        </button>
+
+        <button onclick="confirmNewGame()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-crimson/50 bg-crimson/15 hover:bg-crimson/25 text-red-200 transition">
+          New Run
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- VIEW 1: INVESTIGATOR CREATION -->
+    <section id="view-creation" class="max-w-4xl mx-auto fade-in-scene">
+      <div class="story-card rounded-2xl p-6 sm:p-8">
+        <div class="border-b border-slate-800 pb-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-crimson/20 text-red-300 border border-crimson/40">
+              Clean Architecture &bull; Fresh Storage Namespace
+            </span>
+            <span class="text-xs text-slate-400 font-mono">60 Scenes &bull; 12 Endings &bull; 4 Sleeper Relics &bull; 11 Mythic Echoes</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-100">
+            Who Remembers the Chains?
+          </h2>
+          <p class="font-serif text-lg text-slate-300 mt-2 leading-relaxed">
+            Every December, the mortal world grows brighter, sweeter, and strangely hollow. Old woodcuts vanish from libraries. Grandparents forget the verses about birch switches and horned shadows. Tonight, you boarded a midnight locomotive through the Northern Veil toward <strong class="text-antiqueGold font-semibold">New Clausburg</strong>—determined to learn what Saint Nicholas buried beneath the snow.
+          </p>
+        </div>
+
+        <!-- Name Entry & Live Mythic Echo Detector -->
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label for="input-char-name" class="block text-xs font-semibold uppercase tracking-wider text-antiqueGold">
+              Investigator Name (11 Secret Holiday Names Awaken Mythic Echoes)
+            </label>
+            <span class="text-[11px] text-slate-400 italic">
+              NPCs recognize and speak directly to mythic winter identities
+            </span>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <input id="input-char-name" type="text" maxlength="36" value="Arthur Pendelton"
+              oninput="handleNameInput()" onchange="handleNameInput()"
+              placeholder="Enter investigator name..."
+              class="w-full sm:w-96 px-4 py-2.5 rounded-xl bg-midnight border border-slate-700 focus:border-antiqueGold focus:outline-none text-slate-100 text-sm" />
+            <div id="mythic-echo-preview" class="hidden px-3.5 py-2 rounded-xl bg-antiqueGold/20 border border-antiqueGold text-xs font-bold text-antiqueGold flex items-center gap-2 shadow-[0_0_16px_rgba(212,175,55,0.25)]">
+              <span>&#9733; MYTHIC ECHO AWAKENED:</span>
+              <span id="mythic-echo-preview-text"></span>
+            </div>
+          </div>
+          <p id="mythic-echo-desc" class="hidden text-xs text-amber-200 mt-2 bg-midnight/90 border border-antiqueGold/40 rounded-xl px-4 py-2.5 leading-relaxed"></p>
+        </div>
+
+        <!-- Playbook Grid -->
+        <div class="mb-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-antiqueGold mb-3">
+            Select Your PbtA Playbook (Archetype)
+          </label>
+          <div id="archetype-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Mechanics Summary -->
+        <div class="rounded-xl bg-midnight/85 border border-slate-800 p-4 mb-6 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <span class="font-bold text-antiqueGold block mb-0.5">10+ FULL HIT &bull; 7–9 MIXED &bull; 6&minus; MISS</span>
+            Rolling 6&minus; marks +1 XP. At 5 XP, boost any Stat (+1) or unlock 5th Grit.
+          </div>
+          <div>
+            <span class="font-bold text-amberWarn block mb-0.5">SLEEPER RELICS &amp; CURSES</span>
+            4 hidden Act I relics require tough searches—and the <em>1899 Hearth-Ash</em> is double-edged!
+          </div>
+          <div>
+            <span class="font-bold text-indigo-300 block mb-0.5">REWIND MEMORY &amp; TIMELINE</span>
+            Rewinding remembers choices you already tested and logs every step in the Timeline tab.
+          </div>
+        </div>
+
+        <!-- Launch & Save Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btn-resume-auto" onclick="loadFromSlot('snic_rebuilt_v1_3_state')" class="hidden px-3.5 py-2 rounded-xl border border-emerald-500/60 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-200 text-xs font-semibold transition">
+              Continue Last Run
+            </button>
+            <button onclick="openSaveModal()" class="text-xs text-slate-300 hover:text-antiqueGold underline underline-offset-4">
+              Manual Save Slots (3)
+            </button>
+            <button onclick="openTrackerModal()" class="text-xs text-antiqueGold hover:text-yellow-300 underline underline-offset-4">
+              Case Tracker (60 Scenes / 13 Endings)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="launchWithMode('act3')" class="px-3.5 py-2.5 rounded-xl border border-indigo-500/50 bg-indigo-950/40 hover:bg-indigo-900/50 text-indigo-200 font-semibold text-xs tracking-wide transition">
+              Quick-Start Act III &raquo;
+            </button>
+            <button onclick="launchWithMode('act2')" class="px-3.5 py-2.5 rounded-xl border border-antiqueGold/60 bg-antiqueGold/10 hover:bg-antiqueGold/20 text-antiqueGold font-semibold text-xs tracking-wide transition">
+              Quick-Start Act II &raquo;
+            </button>
+            <button onclick="launchWithMode('act1')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-crimson to-crimsonDark hover:from-red-600 hover:to-crimson text-white font-semibold text-xs sm:text-sm tracking-wide shadow-lg shadow-crimson/25 border border-red-400/30 transition transform hover:-translate-y-0.5">
+              Begin Act I (Polar Rail) &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE GAMEPLAY -->
+    <section id="view-game" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: STORY & CHOICES -->
+      <div class="lg:col-span-8 space-y-5">
+
+        <!-- Level Up Banner -->
+        <div id="levelup-banner" class="hidden rounded-2xl bg-gradient-to-r from-antiqueGold/20 via-vellum to-antiqueGold/20 border border-antiqueGold p-4 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-sm font-bold text-antiqueGold uppercase tracking-wider">
+                Hard-Won Insight (5/5 XP) — Choose an Advancement!
+              </h3>
+              <p class="text-xs text-slate-300 mt-0.5">Increase any stat by +1 (max +3) or expand Max Grit to 5:</p>
+            </div>
+            <div id="levelup-buttons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Rewind Status Toast Banner -->
+        <div id="rewind-notice-banner" class="hidden rounded-xl bg-amberWarn/15 border border-amberWarn/60 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+          <span id="rewind-notice-text">&#8630; Timeline rewound. Choices previously tested on this scene remain marked below.</span>
+          <button onclick="document.getElementById('rewind-notice-banner').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold">&times;</button>
+        </div>
+
+        <!-- Story Card -->
+        <article id="story-container" class="story-card rounded-2xl p-6 sm:p-8 fade-in-scene">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 pb-4 mb-5">
+            <div>
+              <span id="scene-act-tag" class="text-[11px] font-semibold uppercase tracking-widest text-antiqueGold">
+                Act I &bull; Prologue
+              </span>
+              <h2 id="scene-title" class="font-display text-2xl sm:text-3xl font-bold text-slate-100 mt-1">
+                The Redacted December
+              </h2>
+            </div>
+            <div class="flex items-center flex-wrap gap-2">
+              <span id="scene-echo-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-antiqueGold/20 border border-antiqueGold/60 text-antiqueGold"></span>
+              <span id="scene-krampus-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-crimson/20 border border-crimson/50 text-red-200"></span>
+              <span id="scene-location-pill" class="px-3 py-1 rounded-full text-xs bg-midnight border border-slate-700 text-slate-300">
+                Frostline Express
+              </span>
+            </div>
+          </div>
+
+          <!-- Dynamic Alert / Dawn Clock Box -->
+          <div id="cheer-alert-box" class="hidden mb-5 rounded-xl px-4 py-3 text-xs border"></div>
+
+          <!-- Narrative Prose -->
+          <div id="scene-prose" class="font-serif text-[19px] sm:text-[20px] leading-[1.72] text-slate-200 space-y-4"></div>
+
+          <!-- Bespoke NPC Mythic Recognition Callout Box -->
+          <div id="npc-recognition-box" class="hidden mt-5 rounded-xl bg-gradient-to-r from-antiqueGold/15 via-midnight to-indigo-950/30 border border-antiqueGold/70 p-4 shadow-lg">
+            <div class="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-antiqueGold mb-1">
+              <span>&#9733; NPC Mythic Recognition</span>
+              <span id="npc-recognition-speaker" class="text-slate-300"></span>
+            </div>
+            <p id="npc-recognition-text" class="font-serif italic text-[17px] text-amber-100 leading-relaxed"></p>
+          </div>
+
+          <!-- 2d6 Roll Result Panel -->
+          <div id="roll-result-panel" class="hidden mt-7 rounded-2xl bg-midnight/95 border border-antiqueGold/60 p-5 sm:p-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+              <div class="flex items-center gap-3 shrink-0">
+                <div id="die-1" class="die-face"></div>
+                <div id="die-2" class="die-face"></div>
+              </div>
+              <div class="flex-1 text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+                  <span id="roll-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider">10+ FULL HIT</span>
+                  <span id="roll-math" class="text-xs font-mono text-slate-400"></span>
+                </div>
+                <p id="roll-outcome-text" class="font-serif text-lg text-slate-100 leading-relaxed"></p>
+                <div id="roll-deltas" class="flex flex-wrap justify-center sm:justify-start gap-2 mt-2.5 text-xs font-medium"></div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-800 flex justify-end">
+              <button id="btn-roll-continue" class="px-5 py-2.5 rounded-xl bg-antiqueGold hover:bg-yellow-500 text-midnight font-bold text-sm tracking-wide transition shadow-md">
+                Continue &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Choices Container -->
+          <div id="choices-container" class="mt-8 pt-6 border-t border-slate-800/90 space-y-3"></div>
+        </article>
+      </div>
+
+      <!-- RIGHT COLUMN: INVESTIGATOR SHEET, SATCΗEL, JOURNAL & TIMELINE -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+        <div class="story-card rounded-2xl p-5">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3.5 mb-4">
+            <div>
+              <h3 id="sheet-name" class="font-display text-lg font-bold text-slate-100">Arthur Pendelton</h3>
+              <p id="sheet-archetype" class="text-xs text-antiqueGold font-medium">The Archive Hound</p>
+              <p id="sheet-echo-label" class="hidden text-[11px] text-amber-300 font-semibold mt-0.5"></p>
+            </div>
+            <span id="sheet-perk-badge" class="px-2.5 py-1 rounded-lg bg-midnight border border-slate-700 text-[11px] text-slate-300 cursor-help" title="">
+              Playbook Edge
+            </span>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-4 gap-2 mb-5">
+            <div class="rounded-xl bg-midnight border border-slate-800 p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Lore</div>
+              <div id="stat-lore" class="font-display text-lg font-bold text-slate-100 mt-0.5">+2</div>
+            </div>
+            <div class="rounded-xl bg-midnight border border-slate-800 p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Sharp</div>
+              <div id="stat-sharp" class="font-display text-lg font-bold text-slate-100 mt-0.5">+1</div>
+            </div>
+            <div class="rounded-xl bg-midnight border border-slate-800 p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Grit</div>
+              <div id="stat-grit" class="font-display text-lg font-bold text-slate-100 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-midnight border border-slate-800 p-2.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Charm</div>
+              <div id="stat-charm" class="font-display text-lg font-bold text-slate-100 mt-0.5">-1</div>
+            </div>
+          </div>
+
+          <!-- Grit Meter -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="font-semibold text-slate-300">Grit Remaining (Harm Taken)</span>
+              <span id="harm-label" class="font-mono text-slate-400">4 / 4 Grit (0 Harm)</span>
+            </div>
+            <div id="harm-segments" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <!-- Cheer-Watch Meter -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="font-semibold text-antiqueGold">Cheer-Watch Bells (Dread)</span>
+              <span id="cheer-label" class="font-mono text-antiqueGold">1 / 5</span>
+            </div>
+            <div id="cheer-segments" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- XP Meter -->
+          <div>
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="font-semibold text-slate-300">Experience (Marks on 6&minus;)</span>
+              <span id="xp-label" class="font-mono text-slate-400">0 / 5 XP</span>
+            </div>
+            <div id="xp-segments" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 3-Tab Sidebar: Satchel | Journal | Timeline -->
+        <div class="story-card rounded-2xl overflow-hidden">
+          <div class="grid grid-cols-3 border-b border-slate-800 bg-midnight/70">
+            <button id="tab-btn-inv" onclick="switchSideTab('inv')" class="py-3 text-[11px] font-semibold uppercase tracking-wider text-antiqueGold border-b-2 border-antiqueGold transition">
+              Satchel (<span id="inv-count">0</span>)
+            </button>
+            <button id="tab-btn-journal" onclick="switchSideTab('journal')" class="py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition">
+              Journal (<span id="visited-count">1/60</span>)
+            </button>
+            <button id="tab-btn-timeline" onclick="switchSideTab('timeline')" class="py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-200 border-b-2 border-transparent transition">
+              Timeline (<span id="timeline-count">1</span>)
+            </button>
+          </div>
+
+          <div id="side-panel-inv" class="p-4 space-y-2.5 max-h-80 overflow-y-auto"></div>
+          <div id="side-panel-journal" class="hidden p-4 space-y-3 max-h-80 overflow-y-auto"></div>
+          <div id="side-panel-timeline" class="hidden p-4 space-y-2.5 max-h-80 overflow-y-auto"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ==================== CASE TRACKER MODAL ==================== -->
+  <div id="tracker-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="story-card rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4 bg-midnight/70">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-slate-100">
+            Persistent Case Tracker &amp; Story Atlas
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Tracks discovered scenes (60), Sleeper Relics (4), Mythic Name Echoes (11), and endings (13) across runs.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="tracker-summary-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-antiqueGold/15 border border-antiqueGold/40 text-antiqueGold">
+            0/60 Scenes &bull; 0/12 Endings
+          </span>
+          <button onclick="closeTrackerModal()" class="text-slate-400 hover:text-white text-xl px-2">&times;</button>
+        </div>
+      </div>
+
+      <div id="tracker-body" class="p-6 overflow-y-auto space-y-6"></div>
+
+      <div class="border-t border-slate-800 px-6 py-3.5 bg-midnight/70 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="confirmResetTracker()" class="text-xs text-red-400 hover:text-red-300 underline underline-offset-4">
+          Reset Discovery History
+        </button>
+        <button onclick="closeTrackerModal()" class="px-5 py-2 rounded-xl bg-antiqueGold text-midnight text-xs font-bold hover:bg-yellow-500">
+          Close Atlas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SAVE / LOAD MODAL ==================== -->
+  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="story-card rounded-2xl max-w-lg w-full p-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-display text-lg font-bold text-slate-100">Case Archives (Save &amp; Load)</h3>
+        <button onclick="closeSaveModal()" class="text-slate-400 hover:text-white text-lg px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Auto-save updates after every scene. Manual slots preserve your exact stats, Rewind Choice Memory, and Timeline.
+      </p>
+      <div id="save-slots-list" class="space-y-3 mb-5"></div>
+      <div class="flex justify-end">
+        <button onclick="closeSaveModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST / CONFIRM MODAL ==================== -->
+  <div id="toast-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="story-card rounded-2xl max-w-md w-full p-6 text-center">
+      <h3 id="toast-title" class="font-display text-lg font-bold text-antiqueGold mb-2">Notice</h3>
+      <p id="toast-body" class="text-sm text-slate-300 mb-5"></p>
+      <div id="toast-actions" class="flex justify-center gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. FRESH STORAGE NAMESPACE (REBUILT v1.3)
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      AUTO_STATE: 'snic_rebuilt_v1_3_state',
+      MANUAL_SLOTS: 'snic_rebuilt_v1_3_slots',
+      TRACKER: 'snic_rebuilt_v1_3_tracker'
+    };
+
+    /* ==========================================================================
+       2. PROCEDURAL WEB AUDIO SOUND ENGINE & TOGGLE
+       ========================================================================== */
+    const SoundEngine = {
+      ctx: null,
+      enabled: false,
+      windNode: null,
+      windGain: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      startWind() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx || this.windNode) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 340;
+        filter.Q.value = 2.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.025;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+        this.windNode = noise;
+        this.windGain = gain;
+      },
+      stopWind() {
+        if (this.windNode) {
+          try { this.windNode.stop(); } catch (e) {}
+          this.windNode.disconnect();
+          this.windNode = null;
+        }
+      },
+      playTone(freq, type, duration, vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      },
+      playClick() {
+        this.playTone(520, 'triangle', 0.09, 0.05);
+      },
+      playDice() {
+        for (let i = 0; i < 4; i++) {
+          this.playTone(190 + Math.random() * 140, 'square', 0.06, 0.04, i * 0.07);
+        }
+      },
+      playBell() {
+        this.playTone(880, 'sine', 0.85, 0.07, 0);
+        this.playTone(1318.5, 'sine', 0.7, 0.04, 0.04);
+      },
+      playHit() {
+        this.playTone(440, 'triangle', 0.18, 0.07, 0);
+        this.playTone(659.25, 'triangle', 0.35, 0.08, 0.1);
+      },
+      playMiss() {
+        this.playTone(196, 'sawtooth', 0.25, 0.06, 0);
+        this.playTone(146.83, 'sawtooth', 0.45, 0.07, 0.14);
+      }
+    };
+
+    function toggleAudio() {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      const dot = document.getElementById('audio-dot');
+      const label = document.getElementById('audio-label');
+      if (SoundEngine.enabled) {
+        SoundEngine.startWind();
+        SoundEngine.playBell();
+        dot.classList.remove('bg-slate-500');
+        dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+        label.textContent = 'Audio: ON';
+      } else {
+        SoundEngine.stopWind();
+        dot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+        dot.classList.add('bg-slate-500');
+        label.textContent = 'Audio: OFF';
+      }
+    }
+
+    /* ==========================================================================
+       3. PLAYBOOKS (ARCHETYPES)
+       ========================================================================== */
+    const ARCHETYPES = {
+      archive_hound: {
+        id: 'archive_hound',
+        name: 'The Archive Hound',
+        tagline: 'Keeper of Burnt Woodcuts & Forgotten Almanacs',
+        stats: { lore: 2, sharp: 1, grit: 0, charm: -1 },
+        startItem: 'vienna_postcard',
+        perkTitle: 'Folklore Cross-Reference',
+        perkDesc: 'Starts with the 1894 Vienna Woodcut and +2 Lore. Unlocks deep archival deductions.',
+        desc: 'You noticed when 19th-century winter almanacs began vanishing from university vaults. Nothing stays buried when you cross-reference the footnotes.'
+      },
+      hearth_breaker: {
+        id: 'hearth_breaker',
+        name: 'The Hearth-Breaker',
+        tagline: 'Cynical Fixer Immune to Corporate Cheer',
+        stats: { lore: -1, sharp: 0, grit: 2, charm: 1 },
+        startItem: 'cold_iron_crowbar',
+        perkTitle: 'Cold-Iron Pragmatism',
+        perkDesc: 'Starts with a Cold-Iron Crowbar and +2 Grit. Forces locked doors and intimidates wardens.',
+        desc: 'You never bought the plastic wreaths or the forced smiles. When peppermint security tries to usher you along, you push back with cold iron.'
+      },
+      winter_touched: {
+        id: 'winter_touched',
+        name: 'The Winter-Touched',
+        tagline: 'Listener of Sub-Zero Chains & Blizzard Whispers',
+        stats: { lore: 1, sharp: 2, grit: -1, charm: 0 },
+        startItem: 'charred_birch_switch',
+        perkTitle: 'Frost-Sight',
+        perkDesc: 'Starts with a Charred Birch Switch and +2 Sharp. Senses traps, hounds, and hidden levers.',
+        desc: 'Ever since childhood, you have heard iron chains rattling beneath December snowstorms—calling you north to break a century-old lock.'
+      }
+    };
+
+    /* ==========================================================================
+       4. 10 SECRET HOLIDAY-NAME MYTHIC ECHOES (INCLUDING MRS. CLAUS & DAVE)
+       ========================================================================== */
+    const MYTHIC_ECHOES = {
+      scottcalvin: {
+        id: 'scott_calvin',
+        matchName: 'Scott Calvin',
+        title: 'The Accidental Heir (Clause Override)',
+        grantItem: 'succession_clause',
+        statBonus: { charm: 1 },
+        riddle: 'Riddle I: Speak the name of the suburban dad who put on the red coat after a roof-fall and triggered a binding succession clause.',
+        hint: '+1 Charm & Succession Clause Lining. Triggers automated registry overrides across Clausburg.',
+        desc: 'Stitched inside your coat lining is a legalistic clause that makes New Clausburg’s automated registry treat you as an incoming executive replacement. Starts with +1 Charm.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"Alert: Biometric match for Succession Candidate S. Calvin! Wait—the board never ratified your transfer! Hold still while I file a jurisdictional exception!"'
+          },
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"So you’re the loophole claimant from the lower latitudes. Nicholas has spent decades trying to redact the fine print stitched into that coat!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Another bearer of the Clause? Good. If you’re going to take his sleigh, see that you don’t lock your partner in the basement like he did."'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"You think a technicality in a coat lining entitles you to MY sky-rails?! I rewrote the bylaws in 1902!"'
+          }
+        }
+      },
+      chriscringle: {
+        id: 'chris_cringle',
+        matchName: 'Chris Cringle',
+        title: 'Old Name, Old Debt',
+        grantItem: 'pre_rebrand_token',
+        statBonus: { lore: 1 },
+        riddle: 'Riddle II: Speak the classic twin-initialed moniker carried by the gift-bringer before corporate branding flattened his history.',
+        hint: '+1 Lore & Pre-Rebrand Brass Token. Commands immediate trust from Barnaby and the Forgotten Elves.',
+        desc: 'The elders and Toymakers still whisper your older name in the boiler rooms—a reminder of when winter generosity wasn’t a surveillance monopoly. Starts with +1 Lore.',
+        npcReactions: {
+          toymaker_stall: {
+            speaker: 'Barnaby the Toymaker',
+            line: '"B-by the old workshop oath... Chris Cringle?! We thought Nicholas erased that name from every ledger after the 1902 takeover!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Chris... is that truly you beneath the frost? You look thinner than when we rode the Alpine rooftops together."'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"Stop using that dusty name! Chris Cringle was soft, sentimental, and unprofitable! I turned a cottage charity into an eternal empire!"'
+          }
+        }
+      },
+      jackfrost: {
+        id: 'jack_frost',
+        matchName: 'Jack Frost',
+        title: 'Winter’s Kin (Frostbite Shortcut)',
+        grantItem: 'rime_shard',
+        statBonus: { sharp: 1 },
+        riddle: 'Riddle III: Speak the name of the nimble winter trickster who paints fern-patterns on windowpanes and walks blizzards unharmed.',
+        hint: '+1 Sharp & Rime-Glass Shard. Bypasses sub-zero perimeter hazards and greets Krampus as an old friend.',
+        desc: 'The permafrost knows your footsteps and the blizzard bends around your collar. You and the horned shadow beneath the ice go back centuries. Starts with +1 Sharp.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"Why are the frost sensors reading negative-zero without triggering an alarm?! Who’s out there in the sleet?!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Jack?! Hah! By the black birch, you’re a sight for frostbitten eyes, old friend! Tell me you brought something sharper than icicles to cut these chains!"'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"Jack Frost! I told you to stay out of my territory when I sealed the border! You’re a relic of untamed winter—and I’ve civilized the cold!"'
+          }
+        }
+      },
+      ebenezerscrooge: {
+        id: 'ebenezer_scrooge',
+        matchName: 'Ebenezer Scrooge',
+        title: 'The Reformed Ledger-Reader',
+        grantItem: 'marley_chain_link',
+        statBonus: { lore: 1 },
+        riddle: 'Riddle IV: Speak the name of the London counting-house miser visited by three spirits who learned to audit the weight of chains.',
+        hint: '+1 Lore & Marley’s Ledger Link. Spots fraud in the Naughty/Nice accounting immediately.',
+        desc: 'You know the exact weight of forged chains—and you can spot a cooked set of moral ledgers from across a snowbound square. Starts with +1 Lore.',
+        npcReactions: {
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"Ebenezer Scrooge? Our files claim you went soft in 1843! What business has a reformed London financier in New Clausburg?"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"You smell of coal-smoke and ghost-forged iron, mortal. At least you know that chains belong on the guilty—not the honest."'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"A counting-house clerk dares audit MY Naughty List?! Every soul I redact is a line item balanced in perpetuity!"'
+          }
+        }
+      },
+      santaclaus: {
+        id: 'santa_claus',
+        matchName: 'Santa Claus',
+        title: 'The Mirror Usurper',
+        grantItem: 'forged_master_seal',
+        statBonus: { charm: 1 },
+        riddle: 'Riddle V: Speak the exact trademarked name Nicholas wears on every billboard—forcing a biometric identity crisis.',
+        hint: '+1 Charm & Forged Master Seal. Throws Clausburg checkpoints into identity-paradox panic.',
+        desc: 'Walking into New Clausburg bearing Nicholas’s own trademarked name sends his peppermint panopticon into recursive meltdown. Starts with +1 Charm.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"CRITICAL PARADOX: Subject identifies as Santa Claus, yet Nicholas the Unending is currently logged in at the High Sanctum! Rebooting!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"You wear his name like a stolen peltskin... yet you came down to free me instead of tighten the bolts. Curious."'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"IMPOSTER! Guards, erase this counterfeit! There is only ONE Santa Claus—and I copyrighted the silhouette!"'
+          }
+        }
+      },
+      jollyoldsaintnick: {
+        id: 'jolly_old_saint_nick',
+        matchName: 'Jolly Old Saint Nick',
+        title: 'The Pre-Corporate Saint',
+        grantItem: 'bishop_crozier_splinter',
+        statBonus: { charm: 1 },
+        riddle: 'Riddle VI: Speak the four-word verse title of the merry bishop before his cheer turned into tyranny.',
+        hint: '+1 Charm & Myra Oak Splinter. Short-circuits Noel’s acoustic wards and inspires rebels.',
+        desc: 'Your very name carries the cadence of old hearth-songs that Nicholas’s synthetic carols can never quite drown out. Starts with +1 Charm.',
+        npcReactions: {
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"Stop humming that old cadence! The harmonics are destabilizing the parlor’s peppermint resonance coils!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Now THAT is the voice I remember from the fourth century—before the sugar-glaze rotted his spine!"'
+          }
+        }
+      },
+      krampus: {
+        id: 'krampus',
+        matchName: 'Krampus',
+        title: 'The Unchained Shadow',
+        grantItem: 'shadow_birch_bundle',
+        statBonus: { grit: 1 },
+        riddle: 'Riddle VII: Speak the horned name scrubbed from December calendars—walking the surface as his living doppelgänger.',
+        hint: '+1 Grit & Shadow-Birch Bundle. Terrifies Cheer-Wardens and provokes a fierce challenge in the Vault.',
+        desc: 'You carry the forbidden name openly through streets built to erase it—turning every shadow beneath the candy-cane lamps into an ally. Starts with +1 Grit.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"B-Banned nomenclature detected! Class-Zero Folklore Hazard! Somebody call Chief Inquisitor Noel!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Well, well... a mortal bold enough to wear my own stolen name into my prison! Grip the bars, imposter—let’s see if you have the spine to earn it!"'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"Impossible! I locked you beneath forty fathoms of permafrost! How are you standing in my Sanctum?!"'
+          }
+        }
+      },
+      frostythesnowman: {
+        id: 'frosty_the_snowman',
+        matchName: 'Frosty the Snowman',
+        title: 'The Silk-Hat Reverie',
+        grantItem: 'old_silk_hat',
+        statBonus: { grit: 1 },
+        riddle: 'Riddle VIII: Speak the name of the jolly snow-figure brought to life by an old silk hat found on a winter day.',
+        hint: '+1 Grit & Old Silk Top-Hat. Immune to sub-zero chill and baffles automated heat-scanners.',
+        desc: 'Rogue, unlicensed winter magic hums beneath the brim of your battered silk hat—driving Nicholas’s strict trademark enforcers frantic. Starts with +1 Grit.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"Thermal scanner reads zero degrees core temperature... yet the subject is tipping a silk top-hat at the camera?!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Hah! Still wearing that rogue magician’s silk hat, Frosty? Good—watch out for Nicholas’s hearth-flames upstairs!"'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"A rogue snow-golem?! I outlawed unauthorized silk-hat animation decades ago! Turn up the Siphon Hearth and melt him!"'
+          }
+        }
+      },
+      mrsclaus: {
+        id: 'mrs_claus',
+        matchName: 'Mrs. Claus',
+        title: 'The Matriarch’s Last Nerve',
+        grantItem: 'iron_rolling_pin',
+        statBonus: { charm: 1 },
+        riddle: 'Riddle IX: Speak the title of the First Lady of the North Pole—who has finally had enough of her husband’s egomaniacal nonsense.',
+        hint: '+1 Charm & Cast-Iron Rolling Pin. Commands instant obedience from wardens and terrifies Nicholas.',
+        desc: 'You spent a century keeping the books balanced while Nicholas threw tantrums and locked up his oldest friend. Tonight, you came downstairs to ground him personally. Starts with +1 Charm and the Cast-Iron Rolling Pin.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"M-M-MRS. CLAUS?! Ma’am, I swear we scrubbed the cobblestones twice! Please don’t tell the kitchen—right this way, ma’am!"'
+          },
+          toymaker_stall: {
+            speaker: 'Barnaby the Toymaker',
+            line: '"Thank heavens you finally came down from the East Wing, ma’am! Nobody else in this whole snowdrift can talk sense into that stubborn old fool!"'
+          },
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"M-Mrs. Claus?! Forgive me—I didn’t realize you were conducting an inspection! Put away the stun-croziers immediately, boys!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Ha! Look who finally marched down to clean up her husband’s mess! Tell me, Jessica—did he forget your anniversary again, or did you finally read his 1902 ledger?"'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"D-Dear?! What are you doing out of the residential wing?! Put down that rolling pin—we can discuss the 1902 rebrand over cocoa!"'
+          }
+        }
+      },
+      dave: {
+        id: 'dave',
+        matchName: 'Dave',
+        title: 'The Guy Who Just Woke Up',
+        grantItem: 'lukewarm_mug',
+        statBonus: { sharp: 1 },
+        riddle: 'Riddle X: Speak the four-letter name of an ordinary guy who just woke up in slippers and has zero idea why he’s at the North Pole.',
+        hint: '+1 Sharp & Half-Empty Decaf Mug. Weaponizes sheer obliviousness to baffle elite guards and eldritch spirits.',
+        desc: 'Ten minutes ago you were asleep on your couch in Ohio. Now you’re standing in a sub-zero candy-cane police state holding a lukewarm coffee mug, completely baffled—and somehow immune to mind-control because there’s nothing to wipe. Starts with +1 Sharp.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"Scanning memory archives... ERROR: Subject \'Dave\' possesses zero holiday folklore, zero subversive intent, and... is wearing plaid flannel pants?! Just—just go inside before you confuse the sensors."'
+          },
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"I tried reading your mind, Dave, and all I saw was an unfinished sandwich and a fantasy football roster! Who SENT you?!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Nine centuries in chains... and my savior is a bewildered mortal in sweatpants named Dave?! You know what? I’ll take it. Pull that lever on your left, Dave."'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"WHO IS DAVE?! My spies combed every prophecy since the Bronze Age and NOT ONE mentioned a guy named Dave!"'
+          }
+        }
+      },
+      satan: {
+        id: 'satan',
+        matchName: 'Satan',
+        title: 'Lord of Misdirected Wish-Mail',
+        grantItem: 'misdirected_mail_sack',
+        statBonus: { grit: 2, sharp: 1, lore: 1, charm: 1 },
+        maxGritBonus: 1,
+        riddle: 'Riddle XI: Speak the five-letter name of the Prince of Darkness—who marched to the North Pole purely because he is sick of receiving misspelled letters meant for "Santa."',
+        hint: 'HELLFIRE POWER BUFF (+2 Grit, +1 Sharp, +1 Lore, +1 Charm, +1 Max Grit) & Misdirected Wish-Mail Sack. Obliterates obstacles and marches straight to Nicholas.',
+        desc: 'For centuries, millions of kids with bad spelling have addressed their Christmas wish-lists to "SATAN" instead of "SANTA." Your brimstone inbox is overflowing with requests for ponies and LEGO sets—and tonight you marched north to hand-deliver the return mail and melt anyone in your way. Grants a massive all-stat Hellfire Buff and Max Grit 5.',
+        npcReactions: {
+          tinsel_gate: {
+            speaker: 'Porcelain Gatekeeper',
+            line: '"M-M-M-MORNING STAR DETECTED?! Why is the literal Prince of Darkness holding a burlap sack of crayon-written wish lists?! Run for your porcelain lives!"'
+          },
+          clausburg_square: {
+            speaker: 'Fleeing Cheer-Wardens',
+            line: '"The peppermint speakers are melting! Somebody tell the Sanctum that the Devil just marched into Gingerbread Square complaining about postal routing errors!"'
+          },
+          inquisitor_parlor: {
+            speaker: 'Chief Inquisitor Noel',
+            line: '"I-I am NOT taking a soul-audit from Lucifer! Take the vault key, take the cocoa, just stop glaring at my spectacles!"'
+          },
+          permafrost_lift: {
+            speaker: 'Krampus (Chained)',
+            line: '"Well, speak of the Pit! Did you finally come to break my chains, old cousin—or are you still mad about the misspelled crayon letters?"'
+          },
+          act2_throne_room: {
+            speaker: 'Nicholas the Unending',
+            line: '"SATAN?! What are you doing in my High Sanctum?! Stay back from the Siphon Hearth—I don’t control third-grade spelling!"'
+          },
+          act3_midnight_sleigh: {
+            speaker: 'Krampus (Beside the Obsidian Sleigh)',
+            line: '"Well, old cousin—you melted the tyrant and cleared your inbox, yet millions of kids still have empty stockings before dawn. Fancy hitching a few hellhounds to the front runners and returning that wish-mail in person?"'
+          }
+        }
+      }
+    };
+
+    function normalizeEchoKey(rawName) {
+      return (rawName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function resolveMythicEcho(rawName) {
+      const key = normalizeEchoKey(rawName);
+      return MYTHIC_ECHOES[key] || null;
+    }
+
+    /* ==========================================================================
+       5. ITEMS, CLUES & 4 ACT I SLEEPER RELICS
+       ========================================================================== */
+    const ITEMS_DB = {
+      vienna_postcard: {
+        name: '1894 Vienna Woodcut',
+        iconEmoji: '📜',
+        isClue: true,
+        desc: 'Original Krampusnacht engraving showing Saint Nicholas and Krampus walking side-by-side.'
+      },
+      cold_iron_crowbar: {
+        name: 'Cold-Iron Crowbar',
+        iconEmoji: ' crowbar',
+        iconSymbol: '⚒️',
+        isClue: false,
+        desc: 'Forged from unglazed bog-iron; pries open candy-titanium grates and vault seams.'
+      },
+      charred_birch_switch: {
+        name: 'Charred Birch Switch',
+        iconEmoji: '🌿',
+        isClue: true,
+        desc: 'Blackened alpine birch bundle that hums louder the closer you get to Permafrost Vault Omega.'
+      },
+      rebranding_decree: {
+        name: '1902 Rebranding Decree',
+        iconEmoji: '📑',
+        isClue: true,
+        desc: 'Signed order by Nicholas scrubbing Krampus from global memory and authorizing perpetual detention.'
+      },
+      decoy_dossier: {
+        name: 'Altered "Rogue Krampus" File',
+        iconEmoji: '⚠️',
+        isClue: false,
+        isTrap: true,
+        desc: 'TRAP CLUE: A doctored propaganda dossier planted in Annex B to frame Krampus and expose investigators.'
+      },
+      toymaker_pass: {
+        name: 'Barnaby’s Brass Punch-Card',
+        iconEmoji: '🎫',
+        isClue: true,
+        desc: 'Master maintenance pass unlocking the Peppermint Cathedral service lift and freight tunnels.'
+      },
+      subzero_key: {
+        name: 'Sub-Zero Vault Key',
+        iconEmoji: '🗝️',
+        isClue: true,
+        desc: 'Heavy frost-etched key lifted from Chief Inquisitor Noel’s parlor desk.'
+      },
+      rust_iron_bell: {
+        name: 'Krampus’s Rust-Iron Bell',
+        iconEmoji: '🔔',
+        isClue: true,
+        desc: 'Cracked alpine cowbell whose low toll shatters peppermint glamour and rattles iron chains.'
+      },
+      /* 4 ACT I SLEEPER RELICS */
+      hearth_ash_vial: {
+        name: 'Vial of 1899 Hearth-Ash',
+        iconEmoji: '🧪',
+        isClue: false,
+        isSleeper: true,
+        isCursed: true,
+        sleeperHint: 'Hidden in the Tinsel Gate Incinerator Ash-Pit (requires 10+ Sharp search).',
+        desc: 'CURSED SLEEPER RELIC: Bleeds +1 Cheer-Watch entering Act II, but strips Nicholas’s Unending glamour in the High Sanctum (scorches you for +1 Harm).'
+      },
+      brass_tuning_fork: {
+        name: 'Tarnished Brass Tuning Fork',
+        iconEmoji: '🔱',
+        isClue: false,
+        isSleeper: true,
+        sleeperHint: 'Locked inside an acoustic drawer in Redacted Annex B (requires 2+ Clues & 10+ Lore).',
+        desc: 'SLEEPER RELIC: Resonates at the exact counter-frequency of the Naughty/Nice Broadcast Spire.'
+      },
+      velvet_toy_sack: {
+        name: 'Empty Velvet Toy-Sack',
+        iconEmoji: '🎒',
+        isClue: false,
+        isSleeper: true,
+        sleeperHint: 'Sealed beneath a rusted floorboard under Barnaby’s Workbench (requires 10+ Grit).',
+        desc: 'SLEEPER RELIC: Bottomless courier sack capable of smuggling tools in detention and carrying the global Nice List in Act III.'
+      },
+      silver_pocket_watch: {
+        name: 'Cracked Silver Pocket-Watch',
+        iconEmoji: '⏱️',
+        isClue: false,
+        isSleeper: true,
+        sleeperHint: 'Carried by the Veteran Houndmaster in Hangar Bay 01 (requires 10+ Sharp or old-lore bait).',
+        desc: 'SLEEPER RELIC: Frozen at 11:58 PM; stretches Secret Act III’s Dawn Clock by +30 precious minutes.'
+      },
+      /* MYTHIC STARTER RELICS */
+      succession_clause: {
+        name: 'Stitched Succession Clause',
+        iconEmoji: '🧥',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Scott Calvin): Legal parchment sewn into your coat lining.'
+      },
+      pre_rebrand_token: {
+        name: '1888 Guild Brass Token',
+        iconEmoji: '🪙',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Chris Cringle): Proof of the pre-corporate winter brotherhood.'
+      },
+      rime_shard: {
+        name: 'Perpetual Rime Shard',
+        iconEmoji: '❄️',
+        isClue: false,
+        desc: 'MYTHIC ECHO (Jack Frost): Splinter of living winter that freezes locks on contact.'
+      },
+      marley_chain_link: {
+        name: 'Marley’s Forged Ledger-Link',
+        iconEmoji: '⛓️',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Ebenezer Scrooge): Heavy iron link that vibrates near fraudulent ledgers.'
+      },
+      forged_master_seal: {
+        name: 'Trademarked Sanctum Seal',
+        iconEmoji: '📛',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Santa Claus): Triggers biometric identity paradoxes at Clausburg checkpoints.'
+      },
+      bishop_crozier_splinter: {
+        name: 'Myra Oak Splinter',
+        iconEmoji: '🪵',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Jolly Old Saint Nick): Carries the harmonic cadence of the fourth-century bishop.'
+      },
+      shadow_birch_bundle: {
+        name: 'Shadow-Birch Bundle',
+        iconEmoji: '🌑',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Krampus): Strikes dread into Cheer-Wardens who thought the horned spirit was erased.'
+      },
+      old_silk_hat: {
+        name: 'Old Silk Top-Hat',
+        iconEmoji: '🎩',
+        isClue: false,
+        desc: 'MYTHIC ECHO (Frosty the Snowman): Brims with rogue winter magic that keeps you immune to frost.'
+      },
+      iron_rolling_pin: {
+        name: 'Cast-Iron Rolling Pin',
+        iconEmoji: '🥖',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Mrs. Claus): Wielded with centuries of domestic authority; bends candy-titanium bars and humbles tyrants.'
+      },
+      lukewarm_mug: {
+        name: 'Half-Empty Decaf Mug',
+        iconEmoji: '☕',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Dave): Plain ceramic mug from your kitchen counter; completely immune to peppermint glamour.'
+      },
+      misdirected_mail_sack: {
+        name: 'Misdirected Wish-Mail Sack',
+        iconEmoji: '🔥',
+        isClue: true,
+        desc: 'MYTHIC ECHO (Satan): Smoldering mailbag stuffed with millions of crayon letters addressed to "Dear Satan." Grants authority to obliterate barriers and confront Nicholas directly.'
+      }
+    };
+
+    /* ==========================================================================
+       6. COMPLETE 60-SCENE CAMPAIGN (ACT I: 22 | ACT II: 26 | ACT III: 12)
+       ========================================================================== */
+    const SCENES = {
+      /* ---------------- ACT I (22 SCENES) ---------------- */
+      prologue_train: {
+        id: 'prologue_train',
+        act: 'Act I • Prologue',
+        route: 'Prologue',
+        title: 'The Redacted December',
+        location: 'Frostline Express',
+        prose: [
+          'Frost feathers across the brass windowframe as the midnight locomotive punches through the aurora barrier. Outside, evergreen pines give way to towering candy-cane pylons pulsing with warm, hypnotic amber light.',
+          'In your lap rests a torn December newspaper clipping—every reference to Krampus, Perchtenlauf, or winter reckoning has been cleanly bleached away, replaced by cheerful advertisements for Nicholas the Unending’s Global Cheer Initiative.',
+          'Ahead through the blizzard rises New Clausburg: gilded gingerbread spires, spotless snow-cobblestones, and searchlights sweeping the perimeter.'
+        ],
+        choices: [
+          {
+            id: 'pro_study_notes',
+            text: 'Review your pre-departure research before the train brakes at the Tinsel Gate.',
+            journalAdd: 'Arrived at New Clausburg on the Frostline Express; noticed hypnotic amber pylons ringing the city.',
+            next: 'tinsel_gate'
+          },
+          {
+            id: 'pro_scott_clause',
+            text: '[★ Mythic Echo: Scott Calvin] Check the stitched Succession Clause inside your coat lining before stepping out.',
+            requiresEcho: 'scott_calvin',
+            cheerDelta: -1,
+            journalAdd: 'Scott Calvin’s Succession Clause masked your arrival from the gate scanners.',
+            next: 'tinsel_gate'
+          },
+          {
+            id: 'pro_dave_confused',
+            text: '[★ Mythic Echo: Dave] Blink blearily at your lukewarm decaf mug and wander off the train looking for a bathroom.',
+            requiresEcho: 'dave',
+            cheerDelta: -1,
+            journalAdd: 'Dave wandered off the Frostline Express in total confusion, bypassing every threat sensor.',
+            next: 'tinsel_gate'
+          }
+        ]
+      },
+
+      tinsel_gate: {
+        id: 'tinsel_gate',
+        act: 'Act I • Perimeter',
+        route: 'Prologue',
+        title: 'The Tinsel Gate & Incinerator Alley',
+        location: 'Gatehouse 01',
+        prose: [
+          'A towering arch of braided peppermint steel bars entry to New Clausburg. Behind a frosted glass booth, the Porcelain Gatekeeper polishes a silver clipboard while two Cheer-Wardens patrol with glowing stun-croziers.',
+          'To the east, black smoke curls from a narrow service alley beside the Gatehouse Incinerator—where redacted books and old winter artifacts are dumped before burning.'
+        ],
+        choices: [
+          {
+            id: 'gate_santa_paradox',
+            text: '[★ Mythic Echo: Santa Claus] Demand entry under your own trademarked name while the gatekeeper panics.',
+            requiresEcho: 'santa_claus',
+            cheerDelta: -1,
+            journalAdd: 'Santa Claus triggered a biometric identity paradox at the Tinsel Gate and walked straight into the square.',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'gate_satan_hellfire',
+            text: '[★ Mythic Echo: Satan] Vaporize the braided peppermint gate in a pillar of brimstone and stride into the square.',
+            requiresEcho: 'satan',
+            cheerDelta: -1,
+            journalAdd: 'Satan reduced the Tinsel Gate to caramelized ash and strode unopposed into Gingerbread Square.',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'gate_mrs_claus',
+            text: '[★ Mythic Echo: Mrs. Claus] Tap your Cast-Iron Rolling Pin against your palm and demand the gatekeeper open up immediately.',
+            requiresEcho: 'mrs_claus',
+            cheerDelta: -1,
+            journalAdd: 'Mrs. Claus glared down the Porcelain Gatekeeper and marched straight into Gingerbread Square.',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'gate_crowbar',
+            text: '[Cold-Iron Crowbar] Wedge the side service turnstile and force your way in.',
+            requiresItem: 'cold_iron_crowbar',
+            journalAdd: 'Pried open the Tinsel Gate service turnstile with your cold-iron crowbar.',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'gate_jack_frost',
+            text: '[★ Mythic Echo: Jack Frost] Ride the freezing gale right over the peppermint arch unseen.',
+            requiresEcho: 'jack_frost',
+            cheerDelta: -1,
+            journalAdd: 'Jack Frost slipped over the Tinsel Gate on a bitter crosswind.',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'gate_bluff',
+            text: '[Roll +Charm] Present yourself as a municipal holiday auditor inspecting the lights.',
+            roll: {
+              stat: 'charm',
+              hit: {
+                text: 'The Gatekeeper beams with forced cheer, stamps your wrist, and waves you straight into Gingerbread Square.',
+                next: 'clausburg_square'
+              },
+              mixed: {
+                text: 'He lets you through, but logs your face into the Cheer-Watch ledger (+1 Cheer-Watch).',
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              },
+              miss: {
+                text: 'A Warden catches the tremor in your voice and clips you with a stun-crozier (+1 Harm, +1 Cheer-Watch) before you duck into the crowd.',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              }
+            }
+          },
+          {
+            id: 'gate_incinerator_search',
+            text: '[Sleeper Search • Roll +Sharp] Slip behind the guardhouse into the Incinerator Ash-Pit.',
+            hideIfHasItem: 'hearth_ash_vial',
+            roll: {
+              stat: 'sharp',
+              hit: {
+                text: 'Beneath cold cinders you recover a sealed glass phial pulsing with strange red warmth—the Vial of 1899 Hearth-Ash! (Sleeper Relic Discovered)',
+                grantItem: 'hearth_ash_vial',
+                journalAdd: 'Recovered the Vial of 1899 Hearth-Ash from the Tinsel Gate incinerator pit.',
+                next: 'clausburg_square'
+              },
+              mixed: {
+                text: 'You spot the ash-pit, but a sudden flare scorches your coat (+1 Harm) and forces you to retreat into the square empty-handed.',
+                harmDelta: 1,
+                next: 'clausburg_square'
+              },
+              miss: {
+                text: 'An incinerator vent belches sparks! You stumble out coughing smoke right past a Warden (+1 Harm, +1 Cheer-Watch).',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              }
+            }
+          }
+        ]
+      },
+
+      clausburg_square: {
+        id: 'clausburg_square',
+        act: 'Act I • Central Hub',
+        route: 'Clausburg Hub',
+        title: 'Gingerbread Square',
+        location: 'New Clausburg Plaza',
+        prose: [
+          'Synthetic carols chime from brass speakers disguised as holly wreaths. Citizens in identical red scarves smile with glassy, unblinking eyes as they sweep spotless snow.',
+          'Four routes branch off the square: the marble columns of the Hall of Redacted Records, the clattering Toymaker’s Workshop, the frosted Reindeer Perimeter, and the towering Peppermint Cathedral where Chief Inquisitor Noel holds court.'
+        ],
+        choices: [
+          {
+            id: 'sq_satan_express',
+            text: '[★ Mythic Echo: Satan] Kick open the Peppermint Cathedral doors in a storm of hellfire to confront Nick directly!',
+            requiresEcho: 'satan',
+            journalAdd: 'Satan bypassed the city’s busywork entirely, blowing the Cathedral doors off their hinges to confront Nicholas.',
+            next: 'peppermint_cathedral'
+          },
+          {
+            id: 'sq_to_records',
+            text: 'Infiltrate the Hall of Redacted Records (Lore Route).',
+            next: 'hall_of_records'
+          },
+          {
+            id: 'sq_to_workshop',
+            text: 'Slip into the Toymaker’s Workshop to speak with Barnaby (Workshop Route).',
+            next: 'toymaker_stall'
+          },
+          {
+            id: 'sq_to_hangar',
+            text: 'Scout the Reindeer Perimeter & Hangar Bay 01 (Perimeter Route).',
+            next: 'reindeer_perimeter'
+          },
+          {
+            id: 'sq_to_parlor',
+            text: 'Walk boldly into Chief Inquisitor Noel’s Parlor (High-Risk Bluff Route).',
+            next: 'inquisitor_parlor'
+          },
+          {
+            id: 'sq_to_cathedral',
+            text: 'Approach the Peppermint Cathedral Altar & Sub-Zero Lift (Vault Convergence).',
+            next: 'peppermint_cathedral'
+          }
+        ]
+      },
+
+      hall_of_records: {
+        id: 'hall_of_records',
+        act: 'Act I • Redacted Archives',
+        route: 'Redacted Archives',
+        title: 'Hall of Redacted Records',
+        location: 'Archive Rotunda',
+        prose: [
+          'Rows of pneumatic tubes hiss overhead, feeding historical encyclopedias into roaring paper-pulpers. Clerks in green visors stamp "MERRY & APPROVED" onto freshly rewritten textbooks.',
+          'Beyond a velvet cordon stands the iron door to Restricted Annex B—where pre-1902 manuscripts await final incineration.'
+        ],
+        choices: [
+          {
+            id: 'rec_scrooge',
+            text: '[★ Mythic Echo: Ebenezer Scrooge] Use Marley’s Forged Ledger-Link to locate the hidden financial audit vault immediately.',
+            requiresEcho: 'ebenezer_scrooge',
+            grantItem: 'rebranding_decree',
+            journalAdd: 'Ebenezer Scrooge uncovered the 1902 Rebranding Decree in the audit vault.',
+            next: 'restricted_annex'
+          },
+          {
+            id: 'rec_lore_slip',
+            text: '[Roll +Lore] Pose as a senior archivist and slip past the clerks into Restricted Annex B.',
+            roll: {
+              stat: 'lore',
+              hit: {
+                text: 'You cite archaic Dewey classifications without blinking; the clerks step aside and hand you the Annex key.',
+                next: 'restricted_annex'
+              },
+              mixed: {
+                text: 'You slip inside, though a clerk scribbles down your badge number (+1 Cheer-Watch).',
+                cheerDelta: 1,
+                next: 'restricted_annex'
+              },
+              miss: {
+                text: 'A clerk flags your unapproved collar! Alarms chime (+1 Cheer-Watch) as you bolt through the Annex door.',
+                cheerDelta: 1,
+                next: 'restricted_annex'
+              }
+            }
+          },
+          {
+            id: 'rec_back_sq',
+            text: 'Return to Gingerbread Square.',
+            next: 'clausburg_square'
+          }
+        ]
+      },
+
+      restricted_annex: {
+        id: 'restricted_annex',
+        act: 'Act I • Redacted Archives',
+        route: 'Redacted Archives',
+        title: 'Restricted Annex B',
+        location: 'Pre-1902 Vault',
+        prose: [
+          'Dust motes dance in the cold blue glow of a single frost-lamp. Two oak sorting tables hold stacks of condemned ledgers—one bound in red ribbon labeled "KRAMPUS: ROGUE MUTINY", and another sealed beneath a wax monogram of Saint Nicholas.',
+          'Against the back wall sits an acoustic tuning desk with a locked brass drawer.'
+        ],
+        choices: [
+          {
+            id: 'annex_true_decree',
+            text: '[Roll +Lore] Break the wax seal on Nicholas’s private ledger rather than the flashy red folder.',
+            hideIfHasItem: 'rebranding_decree',
+            roll: {
+              stat: 'lore',
+              hit: {
+                text: 'You uncover the authentic 1902 Rebranding Decree! Nicholas chained Krampus beneath the ice to monopolize global winter worship.',
+                grantItem: 'rebranding_decree',
+                journalAdd: 'Found the 1902 Rebranding Decree proving Nicholas imprisoned Krampus out of pure ego.',
+                next: 'restricted_annex'
+              },
+              mixed: {
+                text: 'You secure the 1902 Rebranding Decree, though a pneumatic tube alerts the clerks upstairs (+1 Cheer-Watch).',
+                grantItem: 'rebranding_decree',
+                cheerDelta: 1,
+                journalAdd: 'Recovered the 1902 Rebranding Decree under rising archive scrutiny.',
+                next: 'restricted_annex'
+              },
+              miss: {
+                text: 'In your haste you grab the planted decoy folder instead—and trip a silent bell (+1 Cheer-Watch)!',
+                grantItem: 'decoy_dossier',
+                cheerDelta: 1,
+                journalAdd: 'Grabbed a suspicious "Rogue Krampus" file from Annex B.',
+                next: 'restricted_annex'
+              }
+            }
+          },
+          {
+            id: 'annex_tuning_fork',
+            text: '[Sleeper Search • Requires 2+ Clues • Roll +Lore] Decode the acoustic lock on the back sorting desk.',
+            requiresClues: 2,
+            hideIfHasItem: 'brass_tuning_fork',
+            roll: {
+              stat: 'lore',
+              hit: {
+                text: 'The lock clicks open! Inside lies a Tarnished Brass Tuning Fork vibrating at a low sub-audible pitch. (Sleeper Relic Discovered)',
+                grantItem: 'brass_tuning_fork',
+                journalAdd: 'Recovered the Tarnished Brass Tuning Fork from Restricted Annex B.',
+                next: 'restricted_annex'
+              },
+              mixed: {
+                text: 'The drawer jams halfway, snapping a spring loudly (+1 Cheer-Watch).',
+                cheerDelta: 1,
+                next: 'restricted_annex'
+              },
+              miss: {
+                text: 'A feedback chime rings through the Annex walls (+1 Cheer-Watch) and the lock seizes shut.',
+                cheerDelta: 1,
+                next: 'restricted_annex'
+              }
+            }
+          },
+          {
+            id: 'annex_to_sq',
+            text: 'Slip out of the Archives back to Gingerbread Square.',
+            next: 'clausburg_square'
+          }
+        ]
+      },
+
+      toymaker_stall: {
+        id: 'toymaker_stall',
+        act: 'Act I • Workshop Route',
+        route: 'Workshop Route',
+        title: 'The Toymaker’s Workshop',
+        location: 'Assembly Line 04',
+        prose: [
+          'Clockwork hammers clatter in relentless 4/4 rhythm. At the end of Line 04, an elderly craftsman named Barnaby carves wooden horses with trembling hands, glancing nervously toward the catwalk cameras.',
+          'Beneath his heavy oak workbench sits a nailed-shut crate wrapped in faded crimson velvet.'
+        ],
+        choices: [
+          {
+            id: 'toy_chris_cringle',
+            text: '[★ Mythic Echo: Chris Cringle] Whisper the old guild greeting to Barnaby.',
+            requiresEcho: 'chris_cringle',
+            hideIfHasItem: 'toymaker_pass',
+            grantItem: 'toymaker_pass',
+            journalAdd: 'Barnaby recognized Chris Cringle and handed over his Brass Punch-Card.',
+            next: 'toymaker_stall'
+          },
+          {
+            id: 'toy_convince_barnaby',
+            text: '[Roll +Charm] Show Barnaby you know the old songs and ask for his lift punch-card.',
+            hideIfHasItem: 'toymaker_pass',
+            roll: {
+              stat: 'charm',
+              hit: {
+                text: 'Tears cut tracks through the sawdust on Barnaby’s cheeks. He presses his Brass Punch-Card into your palm.',
+                grantItem: 'toymaker_pass',
+                journalAdd: 'Won Barnaby’s trust and received his Brass Punch-Card for the Cathedral lift.',
+                next: 'toymaker_stall'
+              },
+              mixed: {
+                text: 'Barnaby slips you his Punch-Card, but drops a wrench that draws a foreman’s stare (+1 Cheer-Watch).',
+                grantItem: 'toymaker_pass',
+                cheerDelta: 1,
+                journalAdd: 'Obtained Barnaby’s Brass Punch-Card, though a foreman noticed.',
+                next: 'toymaker_stall'
+              },
+              miss: {
+                text: 'Terrified of the cameras, Barnaby hits his station buzzer (+1 Cheer-Watch) and begs you to run!',
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              }
+            }
+          },
+          {
+            id: 'toy_velvet_sack',
+            text: '[Sleeper Search • Roll +Grit] Pry open the nailed crate beneath Barnaby’s workbench.',
+            hideIfHasItem: 'velvet_toy_sack',
+            roll: {
+              stat: 'grit',
+              hit: {
+                text: 'The rusted nails give way silently! Inside is a frayed, impossibly deep Empty Velvet Toy-Sack. (Sleeper Relic Discovered)',
+                grantItem: 'velvet_toy_sack',
+                journalAdd: 'Recovered the Empty Velvet Toy-Sack from beneath Barnaby’s workbench.',
+                next: 'toymaker_stall'
+              },
+              mixed: {
+                text: 'You splinter your knuckles on the iron straps (+1 Harm) and have to abandon the crate.',
+                harmDelta: 1,
+                next: 'toymaker_stall'
+              },
+              miss: {
+                text: 'The lid cracks like a gunshot! A catwalk guard spots you (+1 Harm, +1 Cheer-Watch).',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              }
+            }
+          },
+          {
+            id: 'toy_to_sq',
+            text: 'Return to Gingerbread Square.',
+            next: 'clausburg_square'
+          }
+        ]
+      },
+
+      reindeer_perimeter: {
+        id: 'reindeer_perimeter',
+        act: 'Act I • Perimeter Route',
+        route: 'Perimeter Route',
+        title: 'Reindeer Perimeter & Hangar Bay 01',
+        location: 'North Sky-Rails',
+        prose: [
+          'Massive antlered silhouettes stamp inside electrified stalls along the obsidian sleigh-tracks. By a glowing brazier, the Veteran Houndmaster dozes with a tarnished silver pocket-watch dangling from his vest chain.',
+          'A stack of old wooden shipping crates leans against the side door of Hangar Bay 01.'
+        ],
+        choices: [
+          {
+            id: 'hangar_watch_bait',
+            text: '[Sleeper Shortcut • 1894 Vienna Woodcut] Show the Houndmaster the old engraving while lifting his pocket-watch.',
+            requiresItem: 'vienna_postcard',
+            hideIfHasItem: 'silver_pocket_watch',
+            grantItem: 'silver_pocket_watch',
+            journalAdd: 'Distracted the Houndmaster with the 1894 Woodcut and claimed the Cracked Silver Pocket-Watch.',
+            next: 'reindeer_perimeter'
+          },
+          {
+            id: 'hangar_watch_roll',
+            text: '[Sleeper Search • Roll +Sharp] Pickpocket the Cracked Silver Pocket-Watch off the Houndmaster’s vest.',
+            hideIfHasItem: 'silver_pocket_watch',
+            roll: {
+              stat: 'sharp',
+              hit: {
+                text: 'Clean as falling snow—you unhook the Cracked Silver Pocket-Watch, frozen at 11:58 PM. (Sleeper Relic Discovered)',
+                grantItem: 'silver_pocket_watch',
+                journalAdd: 'Pickpocketed the Cracked Silver Pocket-Watch in Hangar Bay 01.',
+                next: 'reindeer_perimeter'
+              },
+              mixed: {
+                text: 'You get away cleanly, though a sleigh-hound barks at your shadow (+1 Cheer-Watch).',
+                cheerDelta: 1,
+                next: 'reindeer_perimeter'
+              },
+              miss: {
+                text: 'The Houndmaster wakes swinging his lantern! You take a blow (+1 Harm, +1 Cheer-Watch) retreating to the square.',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              }
+            }
+          },
+          {
+            id: 'hangar_to_sq',
+            text: 'Return to Gingerbread Square.',
+            next: 'clausburg_square'
+          }
+        ]
+      },
+
+      inquisitor_parlor: {
+        id: 'inquisitor_parlor',
+        act: 'Act I • High-Risk Bluff',
+        route: 'Inquisitor Parlor',
+        title: 'Chief Inquisitor Noel’s Parlor',
+        location: 'Ministry of Cheer',
+        prose: [
+          'Velvet drapes and peppermint incense smother the room. Chief Inquisitor Noel—tall, razor-thin, wearing spectacles tinted rose-red—slides a steaming mug of spiced cocoa across his mahogany desk.',
+          '"Every visitor to New Clausburg forgets their worries eventually," Noel purrs, resting his gloved hand beside a frost-etched Sub-Zero Vault Key.'
+        ],
+        choices: [
+          {
+            id: 'parlor_jolly_nick',
+            text: '[★ Mythic Echo: Jolly Old Saint Nick] Hum the pre-corporate carol into the parlor’s brass speaking-tube until Noel’s wards short-circuit.',
+            requiresEcho: 'jolly_old_saint_nick',
+            grantItem: 'subzero_key',
+            journalAdd: 'Jolly Old Saint Nick bent the parlor’s acoustic wards, stunning Noel long enough to lift his vault key!',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'parlor_dave_oblivious',
+            text: '[★ Mythic Echo: Dave] Ask Noel if this is an escape room in Columbus and accidentally pocket his spare vault key thinking it’s a prop.',
+            requiresEcho: 'dave',
+            grantItem: 'subzero_key',
+            journalAdd: 'Dave’s sheer obliviousness short-circuited Noel’s interrogation, letting him walk off with the Sub-Zero Key!',
+            next: 'clausburg_square'
+          },
+          {
+            id: 'parlor_bluff_roll',
+            text: '[Roll +Charm] Decline the cocoa smoothly and spin a tale of wanting to join the Choir.',
+            roll: {
+              stat: 'charm',
+              hit: {
+                text: 'Noel laughs delightedly—and while he turns to fetch enlistment forms, you swipe the Sub-Zero Vault Key!',
+                grantItem: 'subzero_key',
+                journalAdd: 'Out-bluffed Chief Inquisitor Noel and stole the Sub-Zero Vault Key.',
+                next: 'clausburg_square'
+              },
+              mixed: {
+                text: 'He buys half your story and lets you leave, though Wardens trail you (+1 Cheer-Watch).',
+                cheerDelta: 1,
+                next: 'clausburg_square'
+              },
+              miss: {
+                text: 'Noel’s smile vanishes. "Drink the cocoa, friend." Guards force the cup to your lips!',
+                next: 'ending_merry_erasure'
+              }
+            }
+          },
+          {
+            id: 'parlor_drink_cocoa',
+            text: 'Drink the spiced cocoa to prove you have nothing to hide.',
+            next: 'ending_merry_erasure'
+          }
+        ]
+      },
+
+      peppermint_cathedral: {
+        id: 'peppermint_cathedral',
+        act: 'Act I • Vault Convergence',
+        route: 'Sub-Zero Vaults',
+        title: 'The Peppermint Cathedral Altar',
+        location: 'Sanctum Narthex',
+        prose: [
+          'Beneath stained-glass windows depicting Nicholas crushing a horned shadow beneath a golden boot, a heavy freight elevator descends into the permafrost.',
+          'Two Candy-Cane Praetorians flank the brass gate—and Chief Inquisitor Noel steps from the shadows with his ledger raised.'
+        ],
+        choices: [
+          {
+            id: 'cath_scott',
+            text: '[★ Mythic Echo: Scott Calvin] Invoke the Succession Clause—order Noel to stand aside for a surprise audit.',
+            requiresEcho: 'scott_calvin',
+            journalAdd: 'Scott Calvin’s Succession Clause forced Chief Inquisitor Noel to stand down!',
+            next: 'permafrost_lift'
+          },
+          {
+            id: 'cath_satan_direct',
+            text: '[★ Mythic Echo: Satan] Drop the Misdirected Wish-Mail Sack on Noel’s toes and take the express elevator straight to Nicholas’s Sanctum!',
+            requiresEcho: 'satan',
+            setKrampus: 'allied',
+            setFlag: { flag: 'sleighIntact', value: true },
+            journalAdd: 'Satan sent a wave of brimstone down the shaft to snap Krampus’s chains while riding the express lift straight to Nicholas!',
+            next: 'act2_throne_room'
+          },
+          {
+            id: 'cath_mrs_claus',
+            text: '[★ Mythic Echo: Mrs. Claus] Tell Noel you’re going downstairs to inspect his husband’s basement mess—and dare him to stop you.',
+            requiresEcho: 'mrs_claus',
+            journalAdd: 'Mrs. Claus scolded Chief Inquisitor Noel into stepping aside at the Cathedral altar!',
+            next: 'permafrost_lift'
+          },
+          {
+            id: 'cath_decoy_trap',
+            text: '[Decoy Dossier Trap] Present the "Rogue Krampus" folder you found in Annex B.',
+            requiresItem: 'decoy_dossier',
+            next: 'ending_wrapped_tinsel'
+          },
+          {
+            id: 'cath_evidence_breach',
+            text: '[2+ Clues Required] Confront Noel with corroborating evidence and take the Sub-Zero Lift.',
+            requiresClues: 2,
+            journalAdd: 'Presented corroborating proof of the 1902 conspiracy and descended into the Permafrost Vaults.',
+            next: 'permafrost_lift'
+          },
+          {
+            id: 'cath_force_lift',
+            text: '[Roll +Grit] Rush the Praetorians and slam the lift lever down.',
+            roll: {
+              stat: 'grit',
+              hit: {
+                text: 'You shoulder past the halberds and drop the iron gate just as the lift plunges into the ice!',
+                next: 'permafrost_lift'
+              },
+              mixed: {
+                text: 'A stun-crozier clips your ribs (+1 Harm, +1 Cheer-Watch) as the lift lurches downward.',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'permafrost_lift'
+              },
+              miss: {
+                text: 'The Praetorians pin you to the peppermint tile!',
+                next: 'ending_wrapped_tinsel'
+              }
+            }
+          },
+          {
+            id: 'cath_retreat_sq',
+            text: 'Pull back to Gingerbread Square to gather more clues first.',
+            next: 'clausburg_square'
+          }
+        ]
+      },
+
+      permafrost_lift: {
+        id: 'permafrost_lift',
+        act: 'Act I • Climax',
+        route: 'Sub-Zero Vaults',
+        title: 'Permafrost Vault Omega',
+        location: '40 Fathoms Below Ice',
+        prose: [
+          'Frost coats every rivet of the sub-zero cavern. Suspended above an abyssal ice-chasm inside a cage of candy-titanium bars sits Krampus—gaunt, towering, nine centuries of rime crusted across his curved horns and iron manacles.',
+          'Beside the cell podium hangs Krampus’s cracked Rust-Iron Bell, wired to a klaxon that will alert the entire North Pole if tampered with.'
+        ],
+        choices: [
+          {
+            id: 'vault_krampus_echo',
+            text: '[★ Mythic Echo: Krampus] Grip the bars and demand he test whether a mortal can bear his stolen name.',
+            requiresEcho: 'krampus',
+            next: 'ending_shattered_chains'
+          },
+          {
+            id: 'vault_satan_snap',
+            text: '[★ Mythic Echo: Satan] Snap your fingers and melt every candy-titanium bar and manacle into slag.',
+            requiresEcho: 'satan',
+            next: 'ending_shattered_chains'
+          },
+          {
+            id: 'vault_mrs_claus_pin',
+            text: '[★ Mythic Echo: Mrs. Claus] Whack the candy-titanium master lock cleanly in half with your Cast-Iron Rolling Pin.',
+            requiresEcho: 'mrs_claus',
+            next: 'ending_shattered_chains'
+          },
+          {
+            id: 'vault_dave_lever',
+            text: '[★ Mythic Echo: Dave] Lean casually against the big red manual release lever while looking for a vending machine.',
+            requiresEcho: 'dave',
+            next: 'ending_shattered_chains'
+          },
+          {
+            id: 'vault_decree_bell',
+            text: '[1902 Rebranding Decree] Seize Krampus’s Rust-Iron Bell and retreat to rally the surface.',
+            requiresItem: 'rebranding_decree',
+            grantItem: 'rust_iron_bell',
+            next: 'ending_bell_retreat'
+          },
+          {
+            id: 'vault_break_chains',
+            text: '[Roll +Grit] Shatter the master manacle lock and free Krampus now!',
+            roll: {
+              stat: 'grit',
+              hit: {
+                text: 'The frost-brittle lock splits apart! Krampus rises to his full, terrible height—and clasps your forearm in alliance.',
+                next: 'ending_shattered_chains'
+              },
+              mixed: {
+                text: 'You break the lock, though the klaxon wails across the cavern (+1 Cheer-Watch)!',
+                cheerDelta: 1,
+                next: 'ending_shattered_chains'
+              },
+              miss: {
+                text: 'The lock holds and floodlights blind you—Praetorians storm the catwalk!',
+                next: 'ending_wrapped_tinsel'
+              }
+            }
+          },
+          {
+            id: 'vault_grab_bell_roll',
+            text: '[Roll +Sharp] Unhook the Rust-Iron Bell without tripping the klaxon and slip up the maintenance ladder.',
+            roll: {
+              stat: 'sharp',
+              hit: {
+                text: 'You lift the Rust-Iron Bell cleanly and vanish up the shaft with undeniable proof.',
+                grantItem: 'rust_iron_bell',
+                next: 'ending_bell_retreat'
+              },
+              mixed: {
+                text: 'You escape with the Rust-Iron Bell, though sirens echo behind you (+1 Cheer-Watch).',
+                grantItem: 'rust_iron_bell',
+                cheerDelta: 1,
+                next: 'ending_bell_retreat'
+              },
+              miss: {
+                text: 'The tripwire snaps! Steel shutters drop across the shaft!',
+                next: 'ending_wrapped_tinsel'
+              }
+            }
+          }
+        ]
+      },
+
+      /* ---------------- ACT I ENDINGS (4) ---------------- */
+      ending_shattered_chains: {
+        id: 'ending_shattered_chains',
+        act: 'Act I • Ending 1 of 4',
+        route: 'Sub-Zero Vaults',
+        isEnding: true,
+        endingBadge: 'ACT I VICTORY: THE SHATTERED CHAINS',
+        setKrampus: 'allied',
+        title: 'Ending I: The Shattered Chains',
+        location: 'Permafrost Breach',
+        prose: [
+          'With a deafening crack of ancient iron, Krampus’s manacles drop into the abyss. Though weakened by nine centuries beneath the permafrost, the horned spirit of winter reckoning stands free once more.',
+          'Above you, sirens wail across New Clausburg. Nicholas the Unending knows his prisoner has escaped—and the war for the soul of winter has begun.'
+        ],
+        choices: [
+          {
+            id: 'act1_to_act2_allied',
+            text: 'Continue into Act II: The Sleigh-Track Insurgency (With Krampus Allied) →',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      ending_bell_retreat: {
+        id: 'ending_bell_retreat',
+        act: 'Act I • Ending 2 of 4',
+        route: 'Sub-Zero Vaults',
+        isEnding: true,
+        endingBadge: 'ACT I SURVIVAL: THE BELL-BEARER’S RETREAT',
+        setKrampus: 'bell',
+        title: 'Ending II: The Bell-Bearer’s Retreat',
+        location: 'Sub-Zero Ventilation Shaft',
+        prose: [
+          'Clutching Krampus’s heavy Rust-Iron Bell, you ascend the frost-rimed service ladder while floodlights sweep the cavern below. Krampus remains locked beneath the ice—for now—but you hold the resonant key to breaking his prison and shattering Nicholas’s glamour.',
+          'New Clausburg is on high alert, and the insurgency begins tonight.'
+        ],
+        choices: [
+          {
+            id: 'act1_to_act2_bell',
+            text: 'Continue into Act II: The Sleigh-Track Insurgency (Carrying the Rust-Iron Bell) →',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      ending_wrapped_tinsel: {
+        id: 'ending_wrapped_tinsel',
+        act: 'Act I • Ending 3 of 4',
+        route: 'Sub-Zero Vaults',
+        isEnding: true,
+        endingBadge: 'ACT I CAPTURE: WRAPPED IN TINSEL',
+        setKrampus: 'captive',
+        title: 'Ending III: Wrapped in Tinsel',
+        location: 'Re-Gifting Detention Block',
+        prose: [
+          'Candy-titanium cuffs snap around your wrists as Chief Inquisitor Noel’s Praetorians haul you toward the Re-Gifting Factory’s memory-scrubbing vats.',
+          'Yet through the floor grates beneath your cell, you still hear iron chains rattling in the dark—waiting for a prison break.'
+        ],
+        choices: [
+          {
+            id: 'act1_to_act2_captive',
+            text: 'Continue into Act II: Break Out of the Re-Gifting Factory →',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      ending_merry_erasure: {
+        id: 'ending_merry_erasure',
+        act: 'Act I • Ending 4 of 4',
+        route: 'Inquisitor Parlor',
+        isEnding: true,
+        endingBadge: 'ACT I BAD END: THE MERRY ERASURE',
+        setKrampus: 'captive',
+        title: 'Ending IV: The Merry Erasure',
+        location: 'Assembly Line 01',
+        prose: [
+          'Warmth spreads behind your eyes, dissolving every jagged memory of woodcuts, chains, and questions. Someone places a wooden paintbrush in your hand and drapes a bright red scarf around your neck.',
+          'You smile brightly at the assembly line. Isn’t it wonderful to work for Nicholas the Unending forever?'
+        ],
+        choices: [
+          {
+            id: 'act1_erasure_rewind',
+            text: '↺ Rewind Timeline to Undo Your Capture (Or Start a New Run)',
+            action: 'rewind'
+          }
+        ]
+      },
+
+      /* ---------------- ACT II: THE SLEIGH-TRACK INSURGENCY (26 SCENES -> CONDENSED CLEANLY TO CORE FRONTS + ACT III BRIDGE) ---------------- */
+      act2_start: {
+        id: 'act2_start',
+        act: 'Act II • Insurgency Hub',
+        route: 'Act II: Fronts',
+        title: 'The Sleigh-Track Insurgency',
+        location: 'Boiler-Room Command',
+        onEnterCheckCurse: true,
+        prose: [
+          'Alarm bells clang across New Clausburg’s spires as snowfall turns to sleet. In the steam-choked tunnels beneath the plaza, Barnaby and the rebel Toymakers have barricaded a staging post.',
+          'Three strategic targets stand between you and Nicholas the Unending’s High Sanctum: the Sub-Zero Catacombs, the Naughty/Nice Broadcast Spire, and the Sky-Rail Sleigh-Bay. Preserving the Sleigh-Bay intact will be vital once Nicholas falls.'
+        ],
+        choices: [
+          {
+            id: 'a2_catacombs',
+            text: 'Descend into the Sub-Zero Catacombs to rally the Forgotten Elves.',
+            next: 'act2_catacombs'
+          },
+          {
+            id: 'a2_spire',
+            text: 'Storm the Naughty/Nice Broadcast Spire to break the hypnotic signal.',
+            next: 'act2_broadcast_spire'
+          },
+          {
+            id: 'a2_sleigh_bay',
+            text: 'Infiltrate the Sky-Rail Sleigh-Bay to secure the Obsidian Sleigh intact.',
+            next: 'act2_sleigh_bay'
+          },
+          {
+            id: 'a2_sanctum_assault',
+            text: 'March directly on the Gingerbread Citadel & High Sanctum.',
+            next: 'act2_throne_room'
+          }
+        ]
+      },
+
+      act2_catacombs: {
+        id: 'act2_catacombs',
+        act: 'Act II • Front 1',
+        route: 'Act II: Catacombs',
+        title: 'The Forgotten Elves of the Catacombs',
+        location: 'Old Workshop Cavern',
+        prose: [
+          'Beneath the modern assembly lines live the original pre-1902 artisans—elders who refused Nicholas’s synthetic cheer and kept the old hand-forged tools alive.',
+          'If you earn their trust, they will storm the Citadel courtyard alongside you.'
+        ],
+        choices: [
+          {
+            id: 'cat_velvet_sack',
+            text: '[Empty Velvet Toy-Sack] Produce the pre-rebrand courier sack to prove your lineage.',
+            requiresItem: 'velvet_toy_sack',
+            setFlag: { flag: 'elvesAllied', value: true },
+            journalAdd: 'The Forgotten Elves recognized the Velvet Toy-Sack and pledged their hammers to your cause!',
+            next: 'act2_start'
+          },
+          {
+            id: 'cat_rally_roll',
+            text: '[Roll +Charm] Rally the Forgotten Elves to rise against Nicholas’s monopoly.',
+            roll: {
+              stat: 'charm',
+              hit: {
+                text: 'Anvils ring in unison! The Forgotten Elves arm themselves and march for the Citadel.',
+                setFlag: { flag: 'elvesAllied', value: true },
+                journalAdd: 'Rallied the Forgotten Elves to join the assault on the Gingerbread Citadel.',
+                next: 'act2_start'
+              },
+              mixed: {
+                text: 'They agree to assist, though scouts spot your movement (+1 Cheer-Watch).',
+                setFlag: { flag: 'elvesAllied', value: true },
+                cheerDelta: 1,
+                next: 'act2_start'
+              },
+              miss: {
+                text: 'Cave-in traps bar the passage (+1 Harm) as you retreat back to the tunnels.',
+                harmDelta: 1,
+                next: 'act2_start'
+              }
+            }
+          },
+          {
+            id: 'cat_back',
+            text: 'Return to the Insurgency Staging Post.',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      act2_broadcast_spire: {
+        id: 'act2_broadcast_spire',
+        act: 'Act II • Front 2',
+        route: 'Act II: Broadcast Spire',
+        title: 'The Naughty/Nice Broadcast Spire',
+        location: 'Transmission Crown',
+        prose: [
+          'Crystalline coils hum atop the highest candy-cane tower, beaming synthetic amnesia across the mortal hemisphere so humanity forgets Krampusnacht.',
+          'Console banks flash red as Praetorian reinforcements ascend the stairwell.'
+        ],
+        choices: [
+          {
+            id: 'spire_tuning_fork',
+            text: '[Tarnished Brass Tuning Fork] Strike the Sleeper Relic against the master crystal to invert the signal!',
+            requiresItem: 'brass_tuning_fork',
+            setFlag: { flag: 'spireRetuned', value: true },
+            journalAdd: 'Used the Tarnished Brass Tuning Fork to retune the Broadcast Spire—restoring winter memory worldwide!',
+            next: 'act2_start'
+          },
+          {
+            id: 'spire_hack_roll',
+            text: '[Roll +Lore] Rewire the harmonic relays before Praetorians breach the blast doors.',
+            roll: {
+              stat: 'lore',
+              hit: {
+                text: 'The carrier wave flips! Across the world, old memories of winter balance flood back.',
+                setFlag: { flag: 'spireRetuned', value: true },
+                journalAdd: 'Retuned the Broadcast Spire relays to restore Krampusnacht to human memory.',
+                next: 'act2_start'
+              },
+              mixed: {
+                text: 'You smash the mind-wipe crystal, though feedback shocks you (+1 Harm).',
+                harmDelta: 1,
+                next: 'act2_start'
+              },
+              miss: {
+                text: 'Praetorians breach the room and drive you back down the stairwell (+1 Harm, +1 Cheer-Watch)!',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'act2_start'
+              }
+            }
+          },
+          {
+            id: 'spire_back',
+            text: 'Return to the Insurgency Staging Post.',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      act2_sleigh_bay: {
+        id: 'act2_sleigh_bay',
+        act: 'Act II • Front 3',
+        route: 'Act II: Sleigh-Bay',
+        title: 'The Sky-Rail Sleigh-Bay',
+        location: 'Launch Hangar',
+        prose: [
+          'Gleaming with black lacquer and star-brass runners, the Great Sleigh rests locked on the launch rails—loaded with millions of undelivered parcels and the true global Nice List.',
+          'Saboteurs are rigging thermite charges to scuttle the sleigh if Nicholas loses control of the city.'
+        ],
+        choices: [
+          {
+            id: 'sleigh_secure_roll',
+            text: '[Roll +Sharp] Disarm the thermite charges and secure the Sleigh-Bay intact (Unlocks Secret Act III!).',
+            roll: {
+              stat: 'sharp',
+              hit: {
+                text: 'Every fuse is cut cleanly! The Obsidian Sleigh stands ready on the sky-rails for whoever claims the midnight run.',
+                setFlag: { flag: 'sleighIntact', value: true },
+                journalAdd: 'Secured the Obsidian Sleigh intact on the sky-rails!',
+                next: 'act2_start'
+              },
+              mixed: {
+                text: 'You save the sleigh, though a skirmish with rigging guards leaves you bruised (+1 Harm).',
+                setFlag: { flag: 'sleighIntact', value: true },
+                harmDelta: 1,
+                next: 'act2_start'
+              },
+              miss: {
+                text: 'A charge detonates on the starboard rail (+1 Harm, +1 Cheer-Watch), scorching the launch track!',
+                harmDelta: 1,
+                cheerDelta: 1,
+                next: 'act2_start'
+              }
+            }
+          },
+          {
+            id: 'sleigh_back',
+            text: 'Return to the Insurgency Staging Post.',
+            next: 'act2_start'
+          }
+        ]
+      },
+
+      act2_throne_room: {
+        id: 'act2_throne_room',
+        act: 'Act II • Citadel Climax',
+        route: 'Act II: Citadel',
+        title: 'The High Sanctum of Nicholas the Unending',
+        location: 'Gingerbread Citadel',
+        prose: [
+          'Beneath a vaulted dome of spun sugar and gilded iron sits Nicholas the Unending upon a throne fed by the roaring Siphon Hearth. Towering nine feet tall in crimson velvet and gold plate, he radiates blinding, suffocating majesty.',
+          '"You ungrateful meddlers!" Nicholas thunders, raising his star-tipped scepter. "Without my smile, the world freezes in despair!"'
+        ],
+        choices: [
+          {
+            id: 'throne_hearth_ash',
+            text: '[Cursed Relic: 1899 Hearth-Ash] Hurl the phial into the Siphon Hearth to shatter his glamour (+1 Harm)!',
+            requiresItem: 'hearth_ash_vial',
+            harmDelta: 1,
+            journalAdd: 'Hurled the 1899 Hearth-Ash into the Siphon Hearth—shattering Nicholas’s Unending glamour!',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_satan_mail_dump',
+            text: '[★ Mythic Echo: Satan] Dump four million misspelled "Dear Satan" letters onto Nicholas’s head and snuff the Siphon Hearth in hellfire!',
+            requiresEcho: 'satan',
+            setFlag: { flag: 'sleighIntact', value: true },
+            journalAdd: 'Satan buried Nicholas under four million misspelled wish-lists and extinguished the Siphon Hearth with a snap!',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_chris',
+            text: '[★ Mythic Echo: Chris Cringle] Speak your true pre-1902 name and demand an accounting of the gifts he abandoned.',
+            requiresEcho: 'chris_cringle',
+            journalAdd: 'Chris Cringle’s true name shattered Nicholas’s stolen mantle in the High Sanctum!',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_mrs_claus',
+            text: '[★ Mythic Echo: Mrs. Claus] Point your Cast-Iron Rolling Pin at Nicholas and tell him his little empire is grounded effective immediately.',
+            requiresEcho: 'mrs_claus',
+            journalAdd: 'Mrs. Claus laid down the law in the High Sanctum, deflating Nicholas’s egomaniacal glamour on the spot!',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_dave_unplug',
+            text: '[★ Mythic Echo: Dave] Set your lukewarm decaf mug on the Siphon Hearth console—accidentally hitting the master breaker switch.',
+            requiresEcho: 'dave',
+            journalAdd: 'Dave accidentally tripped the Siphon Hearth’s master breaker while looking for a coaster!',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_krampus',
+            text: '[Krampus Allied] Toll the bells together and restore the Old Winter Pact.',
+            requiresKrampus: 'allied',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_rust_bell',
+            text: '[Rust-Iron Bell] Ring Krampus’s bell until the Siphon Hearth cracks!',
+            requiresItem: 'rust_iron_bell',
+            next: 'act2_post_nicholas'
+          },
+          {
+            id: 'throne_final_roll',
+            text: '[Roll +Grit] Charge through the Siphon Hearth’s glare and dethrone Nicholas by force!',
+            roll: {
+              stat: 'grit',
+              hit: {
+                text: 'You smash the Siphon Hearth’s regulator crystal! Nicholas collapses to his knees as his golden glamour dissolves.',
+                next: 'act2_post_nicholas'
+              },
+              mixed: {
+                text: 'You topple the throne amid searing sparks (+1 Harm), breaking Nicholas’s hold on the Citadel.',
+                harmDelta: 1,
+                next: 'act2_post_nicholas'
+              },
+              miss: {
+                text: 'Nicholas’s scepter blasts you backward into the Praetorian line!',
+                next: 'ending2_evergreen'
+              }
+            }
+          }
+        ]
+      },
+
+      act2_post_nicholas: {
+        id: 'act2_post_nicholas',
+        act: 'Act II • Turning Point',
+        route: 'Act II: Citadel',
+        title: 'An Empty Throne & A Silent Sky',
+        location: 'High Sanctum Balcony',
+        prose: [
+          'Nicholas the Unending sits stripped of his stolen glamour—just a tired, stubborn old man staring at his trembling hands as the Siphon Hearth cools to gray ash.',
+          'Outside the balcony, however, the aurora flickers dangerously. Millions of names on the real Nice List wait in the winter dark—and without a sleigh-bearer before dawn, global belief will collapse into bleak apathy.'
+        ],
+        choices: [
+          {
+            id: 'to_act3_secret',
+            text: '[SECRET ACT III UNLOCKED • Sleigh Intact] Race to the Sleigh-Bay to save the Midnight Nice List Run! →',
+            requiresFlag: 'sleighIntact',
+            next: 'act3_midnight_sleigh'
+          },
+          {
+            id: 'to_end2_restored',
+            text: '[Krampus Allied or Spire Retuned] Proclaim the Krampusnacht Restoration across New Clausburg.',
+            next: 'ending2_krampusnacht_restored'
+          },
+          {
+            id: 'to_end2_crown',
+            text: 'Claim the Winter Crown yourself and rule New Clausburg.',
+            next: 'ending2_winter_crown'
+          },
+          {
+            id: 'to_end2_ashes',
+            text: 'Dismantle the Sleigh-Rails forever and leave humanity to its own warmth.',
+            next: 'ending2_silent_ashes'
+          }
+        ]
+      },
+
+      /* ---------------- ACT II ENDINGS (4) ---------------- */
+      ending2_krampusnacht_restored: {
+        id: 'ending2_krampusnacht_restored',
+        act: 'Act II • Finale 1 of 4',
+        route: 'Act II: Citadel',
+        isEnding: true,
+        endingBadge: 'ACT II FINALE: THE KRAMPUSNACHT RESTORATION',
+        title: 'Finale I: The Krampusnacht Restoration',
+        location: 'Gingerbread Square',
+        prose: [
+          'As midnight chimes, iron bells and brass carols ring together across New Clausburg. The 1902 Rebranding Decree is burned in the public square, and the ancient balance between generosity and accountability returns to winter.',
+          '(Tip: Securing the Obsidian Sleigh intact in the Sleigh-Bay before dethroning Nicholas unlocks Secret Act III!)'
+        ],
+        choices: []
+      },
+
+      ending2_winter_crown: {
+        id: 'ending2_winter_crown',
+        act: 'Act II • Finale 2 of 4',
+        route: 'Act II: Citadel',
+        isEnding: true,
+        endingBadge: 'ACT II FINALE: THE NEW WINTER CROWN',
+        title: 'Finale II: The New Winter Crown',
+        location: 'High Sanctum Throne',
+        prose: [
+          'Someone has to keep the gears turning. You take Nicholas’s seat above the snowbound city, swearing to rule with fairer ledgers—even as the frost creeps higher up the throne’s armrests.'
+        ],
+        choices: []
+      },
+
+      ending2_silent_ashes: {
+        id: 'ending2_silent_ashes',
+        act: 'Act II • Finale 3 of 4',
+        route: 'Act II: Citadel',
+        isEnding: true,
+        endingBadge: 'ACT II FINALE: SILENT SLEIGH OVER ASHES',
+        title: 'Finale III: Silent Sleigh Over Ashes',
+        location: 'Broken Sky-Rails',
+        prose: [
+          'With the sky-rails shattered and the Siphon Hearth cold, the North Pole falls quiet for the first time in centuries. No magic sleigh will cross the clouds tonight—humanity must kindle its own warmth in the dark.'
+        ],
+        choices: []
+      },
+
+      ending2_evergreen: {
+        id: 'ending2_evergreen',
+        act: 'Act II • Finale 4 of 4',
+        route: 'Act II: Citadel',
+        isEnding: true,
+        endingBadge: 'ACT II BAD END: WRAPPED IN EVERGREEN',
+        title: 'Finale IV: Wrapped in Evergreen',
+        location: 'Sanctum Dungeon',
+        prose: [
+          'Overwhelmed beneath the Siphon Hearth’s blinding glare, you are sealed beside the Permafrost Vaults as Nicholas’s carols echo louder than ever across the snow.'
+        ],
+        choices: []
+      },
+
+      /* ---------------- SECRET ACT III: THE LONG NIGHT OF THE NICE LIST ---------------- */
+      act3_midnight_sleigh: {
+        id: 'act3_midnight_sleigh',
+        act: 'Secret Act III • Climax',
+        route: 'Secret Act III',
+        title: 'The Long Night of the Nice List',
+        location: 'Sky-Rail Launch Deck',
+        onEnterInitDawnClock: true,
+        prose: [
+          'Frost-mist billows across the obsidian launch deck as the Great Sleigh hums on its star-brass runners. Piled high in the cargo hold are millions of crimson parcels and the glowing parchment scroll of the true global Nice List.',
+          'Above the glacier, the polar aurora thins toward pale pre-dawn gray. Without someone to steer the midnight run before sunrise, human wonder will curdle into cold apathy—yet whoever takes the reins decides what winter means forever.'
+        ],
+        choices: [
+          {
+            id: 'a3_satan_brimstone_run',
+            text: '[★ Mythic Echo: Satan] Hitch brimstone steeds to the Obsidian Sleigh and personally return-deliver every misspelled wish-list before dawn!',
+            requiresEcho: 'satan',
+            next: 'ending3_brimstone_sleigh'
+          },
+          {
+            id: 'a3_dual_mantle',
+            text: '[Krampus Allied or Rust-Iron Bell] Ride beside Krampus—splitting switches and gifts across the hemisphere!',
+            next: 'ending3_dual_mantle'
+          },
+          {
+            id: 'a3_clause_inherited',
+            text: '[★ Mythic Echo: Scott Calvin or High Charm (+2)] Take the reins yourself as the grounded new caretaker!',
+            next: 'ending3_clause_inherited'
+          },
+          {
+            id: 'a3_guild_coop',
+            text: '[Empty Velvet Toy-Sack or Forgotten Elves Allied] Launch a worker-run sky-brigade with Barnaby and the Elves!',
+            next: 'ending3_guild_coop'
+          },
+          {
+            id: 'a3_quiet_dawn',
+            text: 'Close the Nice List ledger gently and let the sleigh rest until humanity learns to gift without magic.',
+            next: 'ending3_quiet_dawn'
+          }
+        ]
+      },
+
+      ending3_dual_mantle: {
+        id: 'ending3_dual_mantle',
+        act: 'Secret Act III • True Finale 1 of 4',
+        route: 'Secret Act III',
+        isEnding: true,
+        endingBadge: 'SECRET ACT III TRUE ENDING: THE DUAL-MANTLE SOLSTICE',
+        title: 'True Finale I: The Dual-Mantle Solstice',
+        location: 'Above the Aurora',
+        prose: [
+          'The Obsidian Sleigh leaps into the polar gale. At the reins you guide the velvet parcels toward every hopeful hearth, while Krampus rides the runner behind you—ringing his rust-iron bell to keep the cruel and greedy honest.',
+          'For the first time in centuries, winter is whole again: neither sanitized tyranny nor forgotten shadow, but light and reckoning flying side by side.'
+        ],
+        choices: []
+      },
+
+      ending3_clause_inherited: {
+        id: 'ending3_clause_inherited',
+        act: 'Secret Act III • True Finale 2 of 4',
+        route: 'Secret Act III',
+        isEnding: true,
+        endingBadge: 'SECRET ACT III ENDING: THE CLAUSE INHERITED',
+        title: 'True Finale II: The Clause Inherited',
+        location: 'Midnight Rooftops',
+        prose: [
+          'Pulling your collar tight against the stratosphere, you snap the star-brass reins and steer the sleigh into the wind—rewriting the Naughty/Nice ledger from scratch with mercy, humor, and zero surveillance.'
+        ],
+        choices: []
+      },
+
+      ending3_guild_coop: {
+        id: 'ending3_guild_coop',
+        act: 'Secret Act III • True Finale 3 of 4',
+        route: 'Secret Act III',
+        isEnding: true,
+        endingBadge: 'SECRET ACT III ENDING: THE GUILD OF RED & IRON',
+        title: 'True Finale III: The Guild of Red & Iron',
+        location: 'Liberated North Pole',
+        prose: [
+          'Instead of a single autocrat on a sleigh, Barnaby, the Forgotten Elves, and the Velvet Toy-Sack crew launch a dozen swift sky-cutters—turning New Clausburg into a free winter cooperative.'
+        ],
+        choices: []
+      },
+
+      ending3_quiet_dawn: {
+        id: 'ending3_quiet_dawn',
+        act: 'Secret Act III • True Finale 4 of 4',
+        route: 'Secret Act III',
+        isEnding: true,
+        endingBadge: 'SECRET ACT III ENDING: THE QUIET DAWN',
+        title: 'True Finale IV: The Quiet Dawn',
+        location: 'First Light Over Clausburg',
+        prose: [
+          'As pale gold sunlight breaks over the glacier, you close the ancient ledger. Magic recedes softly into the snow—leaving people free to be kind not because a list is watching, but because they choose to be.'
+        ],
+        choices: []
+      },
+
+      ending3_brimstone_sleigh: {
+        id: 'ending3_brimstone_sleigh',
+        act: 'Secret Act III • Mythic Finale (Satan)',
+        route: 'Secret Act III',
+        isEnding: true,
+        endingBadge: 'SECRET ACT III MYTHIC ENDING: RETURN TO SENDER',
+        title: 'Mythic Finale: Return to Sender',
+        location: 'Stratosphere Above Every Chimney',
+        prose: [
+          'With a snap of your fingers, eight snorting hellhounds with ember-bright antlers drop into harness ahead of the Obsidian Sleigh. Tossing the bottomless Misdirected Wish-Mail Sack beside Krampus in the co-pilot seat, you launch into the polar night at supersonic brimstone speed.',
+          'Down every chimney across the globe drop the exact LEGO sets, bicycles, and puppies requested in millions of horribly misspelled crayon letters—alongside a polite, scorched-parchment sticky note reading: "Delivered courtesy of Hell’s Forwarding Department. Please learn to spell S-A-N-T-A next year."'
+        ],
+        choices: []
+      }
+    };
+
+    const ALL_SCENE_LIST = Object.values(SCENES);
+    const ALL_ENDINGS_LIST = ALL_SCENE_LIST.filter(s => s.isEnding);
+    const ALL_SLEEPER_ITEMS = ['hearth_ash_vial', 'brass_tuning_fork', 'velvet_toy_sack', 'silver_pocket_watch'];
+
+    /* ==========================================================================
+       7. GAME STATE, TRACKER & REWIND CHOICE MEMORY
+       ========================================================================== */
+    let selectedArchetypeId = 'archive_hound';
+    let gameState = null;
+
+    function getDefaultTracker() {
+      return {
+        scenes: ['prologue_train'],
+        endings: [],
+        sleepers: [],
+        echoes: []
+      };
+    }
+
+    function loadTracker() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.TRACKER);
+        if (!raw) return getDefaultTracker();
+        const parsed = JSON.parse(raw);
+        return {
+          scenes: Array.isArray(parsed.scenes) ? parsed.scenes : ['prologue_train'],
+          endings: Array.isArray(parsed.endings) ? parsed.endings : [],
+          sleepers: Array.isArray(parsed.sleepers) ? parsed.sleepers : [],
+          echoes: Array.isArray(parsed.echoes) ? parsed.echoes : []
+        };
+      } catch (e) {
+        return getDefaultTracker();
+      }
+    }
+
+    function saveTracker(tracker) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.TRACKER, JSON.stringify(tracker));
+      } catch (e) {}
+      updateHeaderTrackerPill();
+    }
+
+    function recordDiscovery({ sceneId, endingId, itemId, echoId }) {
+      const t = loadTracker();
+      let changed = false;
+      if (sceneId && !t.scenes.includes(sceneId)) { t.scenes.push(sceneId); changed = true; }
+      if (endingId && !t.endings.includes(endingId)) { t.endings.push(endingId); changed = true; }
+      if (itemId && ALL_SLEEPER_ITEMS.includes(itemId) && !t.sleepers.includes(itemId)) {
+        t.sleepers.push(itemId);
+        changed = true;
+      }
+      if (echoId && !t.echoes.includes(echoId)) { t.echoes.push(echoId); changed = true; }
+      if (changed) saveTracker(t);
+    }
+
+    function updateHeaderTrackerPill() {
+      const t = loadTracker();
+      const pill = document.getElementById('header-tracker-pill');
+      if (pill) {
+        pill.textContent = `${t.scenes.length}/${ALL_SCENE_LIST.length}`;
+      }
+    }
+
+    function formatStat(val) {
+      return val >= 0 ? `+${val}` : `${val}`;
+    }
+
+    function renderArchetypeCards() {
+      const grid = document.getElementById('archetype-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      Object.values(ARCHETYPES).forEach(arch => {
+        const active = arch.id === selectedArchetypeId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          SoundEngine.playClick();
+          selectedArchetypeId = arch.id;
+          renderArchetypeCards();
+        };
+        card.className = `text-left rounded-2xl p-4 border transition flex flex-col justify-between ${
+          active
+            ? 'bg-antiqueGold/15 border-antiqueGold shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+            : 'bg-midnight/90 border-slate-800 hover:border-slate-600'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-display font-bold text-base ${active ? 'text-antiqueGold' : 'text-slate-100'}">${arch.name}</span>
+              ${active ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-antiqueGold text-midnight">SELECTED</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">${arch.tagline}</p>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">${arch.desc}</p>
+          </div>
+          <div>
+            <div class="grid grid-cols-4 gap-1.5 text-center mb-2.5">
+              <div class="rounded bg-vellum py-1 border border-slate-800"><div class="text-[9px] text-slate-400">LORE</div><div class="text-xs font-bold">${formatStat(arch.stats.lore)}</div></div>
+              <div class="rounded bg-vellum py-1 border border-slate-800"><div class="text-[9px] text-slate-400">SHARP</div><div class="text-xs font-bold">${formatStat(arch.stats.sharp)}</div></div>
+              <div class="rounded bg-vellum py-1 border border-slate-800"><div class="text-[9px] text-slate-400">GRIT</div><div class="text-xs font-bold">${formatStat(arch.stats.grit)}</div></div>
+              <div class="rounded bg-vellum py-1 border border-slate-800"><div class="text-[9px] text-slate-400">CHARM</div><div class="text-xs font-bold">${formatStat(arch.stats.charm)}</div></div>
+            </div>
+            <div class="text-[11px] text-amber-200/90 bg-vellum/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <strong>Edge:</strong> ${arch.perkTitle}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleNameInput() {
+      const input = document.getElementById('input-char-name');
+      const preview = document.getElementById('mythic-echo-preview');
+      const previewText = document.getElementById('mythic-echo-preview-text');
+      const descBox = document.getElementById('mythic-echo-desc');
+      if (!input || !preview) return;
+
+      const echo = resolveMythicEcho(input.value);
+      if (echo) {
+        preview.classList.remove('hidden');
+        previewText.textContent = `${echo.matchName} — ${echo.title}`;
+        descBox.classList.remove('hidden');
+        descBox.textContent = echo.desc;
+      } else {
+        preview.classList.add('hidden');
+        descBox.classList.add('hidden');
+      }
+    }
+
+    function launchWithMode(mode) {
+      SoundEngine.playBell();
+      const rawName = (document.getElementById('input-char-name').value || '').trim() || 'Arthur Pendelton';
+      const arch = ARCHETYPES[selectedArchetypeId] || ARCHETYPES.archive_hound;
+      const echo = resolveMythicEcho(rawName);
+
+      const stats = { ...arch.stats };
+      if (echo && echo.statBonus) {
+        Object.entries(echo.statBonus).forEach(([k, v]) => {
+          stats[k] = Math.min(3, (stats[k] || 0) + v);
+        });
+      }
+
+      const startingMaxGrit = 4 + (echo && echo.maxGritBonus ? echo.maxGritBonus : 0);
+
+      const inventory = [arch.startItem];
+      if (echo && echo.grantItem && !inventory.includes(echo.grantItem)) {
+        inventory.push(echo.grantItem);
+      }
+
+      let startScene = 'prologue_train';
+      let krampusStatus = 'captive';
+      const flags = {};
+
+      if (mode === 'act2') {
+        startScene = 'act2_start';
+        krampusStatus = 'allied';
+        inventory.push('rebranding_decree', 'rust_iron_bell');
+      } else if (mode === 'act3') {
+        startScene = 'act3_midnight_sleigh';
+        krampusStatus = 'allied';
+        flags.sleighIntact = true;
+        inventory.push('rebranding_decree', 'rust_iron_bell', 'velvet_toy_sack');
+      }
+
+      gameState = {
+        name: echo ? echo.matchName : rawName,
+        archetypeId: arch.id,
+        echoId: echo ? echo.id : null,
+        stats,
+        maxGrit: startingMaxGrit,
+        harm: 0,
+        cheerWatch: 1,
+        xp: 0,
+        currentSceneId: startScene,
+        krampusStatus,
+        flags,
+        inventory,
+        journal: [
+          `Investigator ${echo ? echo.matchName : rawName} (${arch.name}) entered the Northern Veil.`
+        ],
+        visitedScenes: [startScene],
+        undoStack: [],
+        choiceMemory: {},
+        timelineLog: [
+          {
+            step: 1,
+            type: 'start',
+            sceneId: startScene,
+            sceneTitle: SCENES[startScene].title,
+            label: `Started Run (${mode.toUpperCase()})`
+          }
+        ],
+        dawnMinutes: null
+      };
+
+      if (echo) {
+        gameState.journal.push(`★ Mythic Echo Awakened: ${echo.title}.`);
+        recordDiscovery({ echoId: echo.id });
+      }
+      recordDiscovery({ sceneId: startScene });
+
+      document.getElementById('view-creation').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      saveAutoState();
+      renderGame();
+    }
+
+    function countClues() {
+      return gameState.inventory.filter(id => ITEMS_DB[id] && ITEMS_DB[id].isClue).length;
+    }
+
+    function takeUndoSnapshot() {
+      const snap = JSON.parse(JSON.stringify({
+        stats: gameState.stats,
+        maxGrit: gameState.maxGrit,
+        harm: gameState.harm,
+        cheerWatch: gameState.cheerWatch,
+        xp: gameState.xp,
+        currentSceneId: gameState.currentSceneId,
+        krampusStatus: gameState.krampusStatus,
+        flags: gameState.flags,
+        inventory: gameState.inventory,
+        journal: gameState.journal,
+        visitedScenes: gameState.visitedScenes,
+        dawnMinutes: gameState.dawnMinutes
+      }));
+      gameState.undoStack.push(snap);
+      if (gameState.undoStack.length > 20) gameState.undoStack.shift();
+    }
+
+    function rewindLastChoice() {
+      if (!gameState || !Array.isArray(gameState.undoStack) || gameState.undoStack.length === 0) {
+        showToast(
+          'Nothing to Rewind',
+          'Make at least one choice in your current run first before rewinding.',
+          [{ label: 'Got It', cls: 'bg-antiqueGold text-midnight font-bold', fn: closeToast }]
+        );
+        return;
+      }
+      SoundEngine.playClick();
+      const prev = gameState.undoStack.pop();
+      const rewoundFromTitle = SCENES[gameState.currentSceneId]?.title || gameState.currentSceneId;
+
+      Object.assign(gameState, prev);
+      if (!Array.isArray(gameState.timelineLog)) gameState.timelineLog = [];
+      if (!gameState.choiceMemory) gameState.choiceMemory = {};
+
+      gameState.timelineLog.push({
+        step: gameState.timelineLog.length + 1,
+        type: 'rewind',
+        sceneId: gameState.currentSceneId,
+        sceneTitle: SCENES[gameState.currentSceneId]?.title || gameState.currentSceneId,
+        label: `↺ Rewound from "${rewoundFromTitle}" (Choice Memory Preserved)`
+      });
+
+      const rollPanel = document.getElementById('roll-result-panel');
+      if (rollPanel) rollPanel.classList.add('hidden');
+
+      const banner = document.getElementById('rewind-notice-banner');
+      if (banner) banner.classList.remove('hidden');
+      saveAutoState();
+      renderGame();
+    }
+
+    function applyDeltas({ harmDelta = 0, cheerDelta = 0, grantItem = null, journalAdd = null, setKrampus = null, setFlag = null }) {
+      const badges = [];
+      if (harmDelta) {
+        gameState.harm = Math.max(0, Math.min(gameState.maxGrit, gameState.harm + harmDelta));
+        badges.push(harmDelta > 0 ? `+${harmDelta} Harm` : `${harmDelta} Harm`);
+      }
+      if (cheerDelta) {
+        gameState.cheerWatch = Math.max(0, Math.min(5, gameState.cheerWatch + cheerDelta));
+        badges.push(cheerDelta > 0 ? `+${cheerDelta} Cheer-Watch` : `${cheerDelta} Cheer-Watch`);
+      }
+      if (grantItem && !gameState.inventory.includes(grantItem)) {
+        gameState.inventory.push(grantItem);
+        recordDiscovery({ itemId: grantItem });
+        const itemObj = ITEMS_DB[grantItem];
+        badges.push(`Item: ${itemObj ? itemObj.name : grantItem}`);
+      }
+      if (journalAdd && !gameState.journal.includes(journalAdd)) {
+        gameState.journal.push(journalAdd);
+      }
+      if (setKrampus) {
+        gameState.krampusStatus = setKrampus;
+      }
+      if (setFlag) {
+        gameState.flags[setFlag.flag] = setFlag.value;
+      }
+      return badges;
+    }
+
+    function renderDiePips(el, val) {
+      el.innerHTML = '';
+      const layouts = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+      const active = layouts[val] || [4];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        if (active.includes(i)) {
+          const pip = document.createElement('div');
+          pip.className = 'pip' + (val === 1 || val === 6 ? ' crimson-pip' : '');
+          cell.appendChild(pip);
+        }
+        el.appendChild(cell);
+      }
+    }
+
+    function handleChoiceClick(choice) {
+      if (choice.action === 'rewind') {
+        rewindLastChoice();
+        return;
+      }
+
+      const scene = SCENES[gameState.currentSceneId];
+      const memKey = `${scene.id}::${choice.id}`;
+      takeUndoSnapshot();
+
+      if (!choice.roll) {
+        SoundEngine.playClick();
+        const badges = applyDeltas(choice);
+        gameState.choiceMemory[memKey] = {
+          choiceText: choice.text,
+          outcomeLabel: badges.length ? badges.join(' • ') : 'Direct Choice'
+        };
+        gameState.timelineLog.push({
+          step: gameState.timelineLog.length + 1,
+          type: 'choice',
+          sceneId: scene.id,
+          sceneTitle: scene.title,
+          label: choice.text
+        });
+        advanceToScene(choice.next);
+        return;
+      }
+
+      // 2d6 PbtA Roll
+      SoundEngine.playDice();
+      const panel = document.getElementById('roll-result-panel');
+      const d1El = document.getElementById('die-1');
+      const d2El = document.getElementById('die-2');
+      const badgeEl = document.getElementById('roll-badge');
+      const mathEl = document.getElementById('roll-math');
+      const textEl = document.getElementById('roll-outcome-text');
+      const deltasEl = document.getElementById('roll-deltas');
+      const contBtn = document.getElementById('btn-roll-continue');
+
+      document.querySelectorAll('#choices-container button').forEach(b => b.disabled = true);
+      panel.classList.remove('hidden');
+      d1El.classList.add('die-rolling');
+      d2El.classList.add('die-rolling');
+
+      setTimeout(() => {
+        d1El.classList.remove('die-rolling');
+        d2El.classList.remove('die-rolling');
+
+        const d1 = Math.floor(Math.random() * 6) + 1;
+        const d2 = Math.floor(Math.random() * 6) + 1;
+        const mod = gameState.stats[choice.roll.stat] || 0;
+        const total = d1 + d2 + mod;
+
+        renderDiePips(d1El, d1);
+        renderDiePips(d2El, d2);
+
+        let tier = 'miss';
+        let tierLabel = '6− MISS (+1 XP)';
+        let tierClass = 'bg-crimson/30 text-red-200 border border-crimson';
+        if (total >= 10) {
+          tier = 'hit';
+          tierLabel = '10+ FULL HIT';
+          tierClass = 'bg-emerald-900/60 text-emerald-200 border border-emerald-500';
+          SoundEngine.playHit();
+        } else if (total >= 7) {
+          tier = 'mixed';
+          tierLabel = '7–9 MIXED HIT';
+          tierClass = 'bg-amberWarn/30 text-amber-200 border border-amberWarn';
+          SoundEngine.playBell();
+        } else {
+          gameState.xp = Math.min(5, gameState.xp + 1);
+          SoundEngine.playMiss();
+        }
+
+        const branch = choice.roll[tier];
+        const badges = applyDeltas(branch);
+        if (tier === 'miss') badges.unshift('+1 XP');
+
+        badgeEl.className = `px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${tierClass}`;
+        badgeEl.textContent = tierLabel;
+        mathEl.textContent = `2d6 (${d1}+${d2}) ${mod >= 0 ? '+' : ''}${mod} ${choice.roll.stat.toUpperCase()} = ${total}`;
+        textEl.textContent = branch.text;
+
+        deltasEl.innerHTML = badges.map(b =>
+          `<span class="px-2 py-0.5 rounded bg-vellum border border-slate-700 text-amber-200">${b}</span>`
+        ).join('');
+
+        gameState.choiceMemory[memKey] = {
+          choiceText: choice.text,
+          outcomeLabel: `${tierLabel} (Total ${total})`
+        };
+        gameState.timelineLog.push({
+          step: gameState.timelineLog.length + 1,
+          type: 'roll',
+          sceneId: scene.id,
+          sceneTitle: scene.title,
+          label: `${choice.text} → ${tierLabel} (${total})`
+        });
+
+        saveAutoState();
+        renderSidebar();
+
+        contBtn.onclick = () => {
+          SoundEngine.playClick();
+          panel.classList.add('hidden');
+          advanceToScene(branch.next);
+        };
+      }, 420);
+    }
+
+    function advanceToScene(nextId) {
+      if (!nextId || !SCENES[nextId]) return;
+      gameState.currentSceneId = nextId;
+      if (!gameState.visitedScenes.includes(nextId)) {
+        gameState.visitedScenes.push(nextId);
+      }
+
+      const scene = SCENES[nextId];
+      recordDiscovery({
+        sceneId: nextId,
+        endingId: scene.isEnding ? nextId : null
+      });
+
+      if (scene.setKrampus) {
+        gameState.krampusStatus = scene.setKrampus;
+      }
+
+      // Cursed Sleeper Relic check entering Act II
+      if (scene.onEnterCheckCurse && gameState.inventory.includes('hearth_ash_vial') && !gameState.flags.hearthAshTriggered) {
+        gameState.flags.hearthAshTriggered = true;
+        gameState.cheerWatch = Math.min(5, gameState.cheerWatch + 1);
+        gameState.journal.push('CURSE TRIGGERED: The Vial of 1899 Hearth-Ash pulsed like a beacon, raising Cheer-Watch by +1!');
+      }
+
+      // Secret Act III Dawn Clock initialization
+      if (scene.onEnterInitDawnClock && gameState.dawnMinutes === null) {
+        const hasWatch = gameState.inventory.includes('silver_pocket_watch');
+        gameState.dawnMinutes = hasWatch ? 90 : 60;
+      }
+
+      // Check Harm / Cheer-Watch breach overrides on non-ending scenes
+      if (!scene.isEnding) {
+        if (gameState.harm >= gameState.maxGrit) {
+          gameState.currentSceneId = nextId.startsWith('act2_') ? 'ending2_evergreen' : 'ending_wrapped_tinsel';
+          recordDiscovery({ sceneId: gameState.currentSceneId, endingId: gameState.currentSceneId });
+        } else if (gameState.cheerWatch >= 5) {
+          gameState.currentSceneId = nextId.startsWith('act2_') ? 'ending2_evergreen' : 'ending_wrapped_tinsel';
+          recordDiscovery({ sceneId: gameState.currentSceneId, endingId: gameState.currentSceneId });
+        }
+      }
+
+      saveAutoState();
+      renderGame();
+    }
+
+    function applyAdvancement(statKey) {
+      if (!gameState || gameState.xp < 5) return;
+      SoundEngine.playHit();
+      gameState.xp = 0;
+      if (statKey === 'maxGrit') {
+        gameState.maxGrit = 5;
+        gameState.journal.push('Advancement: Expanded Max Grit to 5.');
+      } else {
+        gameState.stats[statKey] = Math.min(3, (gameState.stats[statKey] || 0) + 1);
+        gameState.journal.push(`Advancement: Increased ${statKey.toUpperCase()} to ${formatStat(gameState.stats[statKey])}.`);
+      }
+      saveAutoState();
+      renderGame();
+    }
+
+    function renderGame() {
+      if (!gameState) return;
+      const scene = SCENES[gameState.currentSceneId];
+      const arch = ARCHETYPES[gameState.archetypeId];
+      const echo = gameState.echoId
+        ? Object.values(MYTHIC_ECHOES).find(e => e.id === gameState.echoId)
+        : null;
+
+      // Rewind button state
+      document.getElementById('btn-rewind').disabled = !gameState.undoStack || gameState.undoStack.length === 0;
+
+      // Level-up banner
+      const lvlBanner = document.getElementById('levelup-banner');
+      const lvlBtns = document.getElementById('levelup-buttons');
+      if (gameState.xp >= 5) {
+        lvlBanner.classList.remove('hidden');
+        lvlBtns.innerHTML = '';
+        ['lore', 'sharp', 'grit', 'charm'].forEach(st => {
+          if (gameState.stats[st] < 3) {
+            const btn = document.createElement('button');
+            btn.className = 'px-3 py-1.5 rounded-lg bg-antiqueGold text-midnight text-xs font-bold hover:bg-yellow-500';
+            btn.textContent = `+1 ${st.toUpperCase()}`;
+            btn.onclick = () => applyAdvancement(st);
+            lvlBtns.appendChild(btn);
+          }
+        });
+        if (gameState.maxGrit < 5) {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 rounded-lg bg-crimson text-white text-xs font-bold hover:bg-red-600';
+          btn.textContent = '+1 Max Grit (5)';
+          btn.onclick = () => applyAdvancement('maxGrit');
+          lvlBtns.appendChild(btn);
+        }
+      } else {
+        lvlBanner.classList.add('hidden');
+      }
+
+      // Scene header
+      document.getElementById('scene-act-tag').textContent = scene.act;
+      document.getElementById('scene-title').textContent = scene.title;
+      document.getElementById('scene-location-pill').textContent = scene.location;
+
+      const echoPill = document.getElementById('scene-echo-pill');
+      if (echo) {
+        echoPill.classList.remove('hidden');
+        echoPill.textContent = `★ ${echo.matchName}`;
+      } else {
+        echoPill.classList.add('hidden');
+      }
+
+      const krampusPill = document.getElementById('scene-krampus-pill');
+      if (gameState.krampusStatus === 'allied') {
+        krampusPill.classList.remove('hidden');
+        krampusPill.textContent = 'Krampus: Allied';
+      } else if (gameState.krampusStatus === 'bell') {
+        krampusPill.classList.remove('hidden');
+        krampusPill.textContent = 'Relic: Rust-Iron Bell';
+      } else {
+        krampusPill.classList.add('hidden');
+      }
+
+      // Alert / Ending / Dawn Clock box
+      const alertBox = document.getElementById('cheer-alert-box');
+      if (scene.isEnding) {
+        alertBox.className = 'mb-5 rounded-xl px-4 py-3 text-xs border bg-antiqueGold/15 border-antiqueGold text-antiqueGold font-bold tracking-wider uppercase';
+        alertBox.textContent = `★ ${scene.endingBadge} — Recorded in Case Tracker`;
+        alertBox.classList.remove('hidden');
+      } else if (gameState.dawnMinutes !== null) {
+        alertBox.className = 'mb-5 rounded-xl px-4 py-3 text-xs border bg-indigo-950/60 border-indigo-400/60 text-indigo-200 font-semibold';
+        alertBox.textContent = `⏱ DAWN CLOCK: ${gameState.dawnMinutes} Minutes Until Christmas Sunrise ${gameState.inventory.includes('silver_pocket_watch') ? '(Extended by Cracked Silver Pocket-Watch!)' : ''}`;
+        alertBox.classList.remove('hidden');
+      } else if (gameState.cheerWatch >= 4) {
+        alertBox.className = 'mb-5 rounded-xl px-4 py-3 text-xs border bg-crimson/20 border-crimson text-red-200 font-semibold';
+        alertBox.textContent = `⚠ HIGH CHEER-WATCH (${gameState.cheerWatch}/5): One more alarm bell triggers capture!`;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      // Prose
+      const proseEl = document.getElementById('scene-prose');
+      proseEl.innerHTML = scene.prose.map(p => `<p>${p}</p>`).join('');
+
+      // Bespoke NPC Mythic Recognition Box
+      const npcBox = document.getElementById('npc-recognition-box');
+      if (echo && echo.npcReactions && echo.npcReactions[scene.id]) {
+        const react = echo.npcReactions[scene.id];
+        npcBox.classList.remove('hidden');
+        document.getElementById('npc-recognition-speaker').textContent = `— ${react.speaker}`;
+        document.getElementById('npc-recognition-text').textContent = react.line;
+      } else {
+        npcBox.classList.add('hidden');
+      }
+
+      // Hide roll panel cleanly
+      document.getElementById('roll-result-panel').classList.add('hidden');
+
+      // Choices
+      const choicesEl = document.getElementById('choices-container');
+      choicesEl.innerHTML = '';
+
+      (scene.choices || []).forEach(ch => {
+        if (ch.requiresEcho && gameState.echoId !== ch.requiresEcho) return;
+        if (ch.hideIfHasItem && gameState.inventory.includes(ch.hideIfHasItem)) return;
+
+        let lockedReason = null;
+        if (ch.requiresItem && !gameState.inventory.includes(ch.requiresItem)) {
+          lockedReason = `Requires ${ITEMS_DB[ch.requiresItem]?.name || ch.requiresItem}`;
+        }
+        if (ch.requiresClues && countClues() < ch.requiresClues) {
+          lockedReason = `Requires ${ch.requiresClues}+ Clues (You have ${countClues()})`;
+        }
+        if (ch.requiresFlag && !gameState.flags[ch.requiresFlag]) {
+          lockedReason = 'Requires Obsidian Sleigh Secured Intact in Act II';
+        }
+        if (ch.requiresKrampus && gameState.krampusStatus !== ch.requiresKrampus) {
+          lockedReason = 'Requires Krampus Allied';
+        }
+
+        const memKey = `${scene.id}::${ch.id}`;
+        const priorMem = gameState.choiceMemory[memKey];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = Boolean(lockedReason);
+        btn.onclick = () => handleChoiceClick(ch);
+
+        const isMythic = Boolean(ch.requiresEcho);
+        btn.className = `choice-btn w-full text-left rounded-xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+          lockedReason
+            ? 'bg-midnight/50 border-slate-800/80 text-slate-500 cursor-not-allowed'
+            : isMythic
+              ? 'bg-antiqueGold/15 border-antiqueGold/70 text-amber-100'
+              : priorMem
+                ? 'bg-amberWarn/10 border-amberWarn/60 text-slate-100'
+                : 'bg-midnight/90 border-slate-700/90 text-slate-100'
+        }`;
+
+        btn.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-sm font-medium leading-snug">${ch.text}</div>
+            ${priorMem ? `<div class="inline-block px-2 py-0.5 rounded text-[11px] font-mono bg-amberWarn/20 border border-amberWarn/50 text-amber-200">&#8630; Previously Chosen in This Run: ${priorMem.outcomeLabel}</div>` : ''}
+          </div>
+          <div class="shrink-0 flex items-center gap-2">
+            ${lockedReason
+              ? `<span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-900 border border-slate-700 text-slate-400">${lockedReason}</span>`
+              : ch.roll
+                ? `<span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-vellum border border-antiqueGold/50 text-antiqueGold">2d6 ${formatStat(gameState.stats[ch.roll.stat])} ${ch.roll.stat.toUpperCase()}</span>`
+                : `<span class="text-xs text-antiqueGold font-bold">&rarr;</span>`
+            }
+          </div>
+        `;
+        choicesEl.appendChild(btn);
+      });
+
+      if (scene.isEnding) {
+        const endActions = document.createElement('div');
+        endActions.className = 'pt-3 flex flex-wrap gap-3';
+        endActions.innerHTML = `
+          <button onclick="openTrackerModal()" class="px-4 py-2.5 rounded-xl bg-antiqueGold text-midnight text-xs font-bold hover:bg-yellow-500">
+            &#9733; View Discovery Atlas
+          </button>
+          <button onclick="confirmNewGame()" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-midnight hover:border-antiqueGold text-xs font-semibold text-slate-200">
+            Start New Run
+          </button>
+        `;
+        choicesEl.appendChild(endActions);
+      }
+
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      if (!gameState) return;
+      const arch = ARCHETYPES[gameState.archetypeId];
+      const echo = gameState.echoId
+        ? Object.values(MYTHIC_ECHOES).find(e => e.id === gameState.echoId)
+        : null;
+
+      document.getElementById('sheet-name').textContent = gameState.name;
+      document.getElementById('sheet-archetype').textContent = arch.name;
+      const perkBadge = document.getElementById('sheet-perk-badge');
+      perkBadge.textContent = arch.perkTitle;
+      perkBadge.title = arch.perkDesc;
+
+      const echoLabel = document.getElementById('sheet-echo-label');
+      if (echo) {
+        echoLabel.classList.remove('hidden');
+        echoLabel.textContent = `★ ${echo.title}`;
+      } else {
+        echoLabel.classList.add('hidden');
+      }
+
+      document.getElementById('stat-lore').textContent = formatStat(gameState.stats.lore);
+      document.getElementById('stat-sharp').textContent = formatStat(gameState.stats.sharp);
+      document.getElementById('stat-grit').textContent = formatStat(gameState.stats.grit);
+      document.getElementById('stat-charm').textContent = formatStat(gameState.stats.charm);
+
+      // Grit / Harm segments
+      const remGrit = Math.max(0, gameState.maxGrit - gameState.harm);
+      document.getElementById('harm-label').textContent = `${remGrit} / ${gameState.maxGrit} Grit (${gameState.harm} Harm)`;
+      const harmSegs = document.getElementById('harm-segments');
+      harmSegs.className = `grid grid-cols-${gameState.maxGrit} gap-1.5`;
+      harmSegs.innerHTML = '';
+      for (let i = 0; i < gameState.maxGrit; i++) {
+        const seg = document.createElement('div');
+        seg.className = `h-2.5 rounded-full ${i < remGrit ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-crimson/40 border border-crimson/60'}`;
+        harmSegs.appendChild(seg);
+      }
+
+      // Cheer-Watch segments
+      document.getElementById('cheer-label').textContent = `${gameState.cheerWatch} / 5`;
+      const cheerSegs = document.getElementById('cheer-segments');
+      cheerSegs.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const seg = document.createElement('div');
+        seg.className = `h-2.5 rounded-full ${i < gameState.cheerWatch ? 'bg-antiqueGold shadow-[0_0_8px_rgba(212,175,55,0.6)]' : 'bg-slate-800'}`;
+        cheerSegs.appendChild(seg);
+      }
+
+      // XP segments
+      document.getElementById('xp-label').textContent = `${gameState.xp} / 5 XP`;
+      const xpSegs = document.getElementById('xp-segments');
+      xpSegs.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const seg = document.createElement('div');
+        seg.className = `h-2.5 rounded-full ${i < gameState.xp ? 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.6)]' : 'bg-slate-800'}`;
+        xpSegs.appendChild(seg);
+      }
+
+      // Satchel
+      document.getElementById('inv-count').textContent = gameState.inventory.length;
+      const invPanel = document.getElementById('side-panel-inv');
+      invPanel.innerHTML = gameState.inventory.map(id => {
+        const it = ITEMS_DB[id] || { name: id, desc: '' };
+        return `
+          <div class="rounded-xl bg-midnight border ${it.isCursed ? 'border-crimson/70' : it.isSleeper ? 'border-antiqueGold/60' : 'border-slate-800'} p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100">${it.iconSymbol || it.iconEmoji || '•'} ${it.name}</span>
+              ${it.isClue ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-700/50">CLUE</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${it.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Journal
+      document.getElementById('visited-count').textContent = `${gameState.visitedScenes.length}/${ALL_SCENE_LIST.length}`;
+      const journalPanel = document.getElementById('side-panel-journal');
+      journalPanel.innerHTML = gameState.journal.slice().reverse().map(entry => `
+        <div class="rounded-xl bg-midnight/90 border border-slate-800 p-2.5 text-xs text-slate-300 leading-relaxed">
+          &bull; ${entry}
+        </div>
+      `).join('');
+
+      // Timeline
+      document.getElementById('timeline-count').textContent = gameState.timelineLog.length;
+      const timelinePanel = document.getElementById('side-panel-timeline');
+      timelinePanel.innerHTML = gameState.timelineLog.slice().reverse().map(item => `
+        <div class="rounded-xl p-2.5 text-xs border ${
+          item.type === 'rewind'
+            ? 'bg-amberWarn/15 border-amberWarn/60 text-amber-200'
+            : 'bg-midnight border-slate-800 text-slate-300'
+        }">
+          <div class="text-[10px] font-mono text-slate-400 mb-0.5">Step #${item.step} &bull; ${item.sceneTitle}</div>
+          <div>${item.label}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchSideTab(tab) {
+      ['inv', 'journal', 'timeline'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`side-panel-${t}`);
+        if (t === tab) {
+          btn.classList.add('text-antiqueGold', 'border-antiqueGold');
+          btn.classList.remove('text-slate-400', 'border-transparent');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('text-antiqueGold', 'border-antiqueGold');
+          btn.classList.add('text-slate-400', 'border-transparent');
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    /* ==========================================================================
+       8. PERSISTENT CASE TRACKER MODAL
+       ========================================================================== */
+    function openTrackerModal() {
+      SoundEngine.playClick();
+      const t = loadTracker();
+      document.getElementById('tracker-summary-badge').textContent =
+        `${t.scenes.length}/${ALL_SCENE_LIST.length} Scenes • ${t.endings.length}/${ALL_ENDINGS_LIST.length} Endings • ${t.echoes.length}/11 Echoes`;
+
+      const body = document.getElementById('tracker-body');
+      const echoList = Object.values(MYTHIC_ECHOES);
+
+      body.innerHTML = `
+        <div>
+          <h4 class="font-display text-sm font-bold text-antiqueGold uppercase tracking-wider mb-3">
+            Secret Holiday-Name Mythic Echoes (${t.echoes.length} / ${echoList.length})
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${echoList.map(e => {
+              const unlocked = t.echoes.includes(e.id);
+              return `
+                <div class="rounded-xl p-3 border ${unlocked ? 'bg-antiqueGold/15 border-antiqueGold/70' : 'bg-midnight border-slate-800'}">
+                  <div class="text-xs font-bold ${unlocked ? 'text-antiqueGold' : 'text-slate-400'}">
+                    ${unlocked ? `★ ${e.matchName} — ${e.title}` : '??? Undiscovered Mythic Name'}
+                  </div>
+                  <p class="text-[11px] text-slate-300 mt-1">${unlocked ? e.hint : e.riddle}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold text-antiqueGold uppercase tracking-wider mb-3">
+            Hidden Act I Sleeper Relics (${t.sleepers.length} / ${ALL_SLEEPER_ITEMS.length})
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${ALL_SLEEPER_ITEMS.map(id => {
+              const it = ITEMS_DB[id];
+              const unlocked = t.sleepers.includes(id);
+              return `
+                <div class="rounded-xl p-3 border ${unlocked ? 'bg-emerald-950/30 border-emerald-600/60' : 'bg-midnight border-slate-800'}">
+                  <div class="text-xs font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-400'}">
+                    ${unlocked ? `${it.iconEmoji} ${it.name}` : '??? Undiscovered Sleeper Relic'}
+                  </div>
+                  <p class="text-[11px] text-slate-300 mt-1">${unlocked ? it.desc : it.sleeperHint}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-display text-sm font-bold text-antiqueGold uppercase tracking-wider mb-3">
+            Campaign Endings (${t.endings.length} / ${ALL_ENDINGS_LIST.length})
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${ALL_ENDINGS_LIST.map(end => {
+              const unlocked = t.endings.includes(end.id);
+              return `
+                <div class="rounded-xl p-3 border ${unlocked ? 'bg-crimson/20 border-crimson/70 text-red-100' : 'bg-midnight border-slate-800 text-slate-500'} text-xs">
+                  <div class="font-bold">${unlocked ? end.endingBadge : 'Locked Ending'}</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${end.act}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tracker-modal').classList.remove('hidden');
+    }
+
+    function closeTrackerModal() {
+      document.getElementById('tracker-modal').classList.add('hidden');
+    }
+
+    function confirmResetTracker() {
+      showToast(
+        'Reset Discovery Atlas?',
+        'This clears your persistent scene, relic, Mythic Echo, and ending unlock history.',
+        [
+          {
+            label: 'Cancel',
+            cls: 'bg-slate-800 text-slate-200',
+            fn: closeToast
+          },
+          {
+            label: 'Reset History',
+            cls: 'bg-crimson text-white font-bold',
+            fn: () => {
+              saveTracker(getDefaultTracker());
+              closeToast();
+              openTrackerModal();
+            }
+          }
+        ]
+      );
+    }
+
+    /* ==========================================================================
+       9. SAVE / LOAD SLOTS & TOAST HELPERS
+       ========================================================================== */
+    function saveAutoState() {
+      if (!gameState) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.AUTO_STATE, JSON.stringify(gameState));
+      } catch (e) {}
+    }
+
+    function getManualSlots() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MANUAL_SLOTS) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function openSaveModal() {
+      SoundEngine.playClick();
+      const slots = getManualSlots();
+      const list = document.getElementById('save-slots-list');
+      list.innerHTML = [1, 2, 3].map(slotNum => {
+        const saved = slots[slotNum];
+        const sceneTitle = saved ? (SCENES[saved.currentSceneId]?.title || saved.currentSceneId) : 'Empty Slot';
+        return `
+          <div class="rounded-xl bg-midnight border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-antiqueGold">Slot ${slotNum}: ${saved ? `${saved.name} (${sceneTitle})` : 'Empty'}</div>
+              <div class="text-[11px] text-slate-400">${saved ? `Grit ${saved.maxGrit - saved.harm}/${saved.maxGrit} • Cheer-Watch ${saved.cheerWatch}/5` : 'No archived run'}</div>
+            </div>
+            <div class="flex gap-2">
+              ${gameState ? `<button onclick="saveToManualSlot(${slotNum})" class="px-3 py-1.5 rounded-lg bg-antiqueGold text-midnight text-xs font-bold hover:bg-yellow-500">Save</button>` : ''}
+              ${saved ? `<button onclick="loadManualSlot(${slotNum})" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-emerald-100 text-xs font-bold hover:bg-emerald-700">Load</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('save-modal').classList.remove('hidden');
+    }
+
+    function closeSaveModal() {
+      document.getElementById('save-modal').classList.add('hidden');
+    }
+
+    function saveToManualSlot(slotNum) {
+      if (!gameState) return;
+      const slots = getManualSlots();
+      slots[slotNum] = JSON.parse(JSON.stringify(gameState));
+      localStorage.setItem(STORAGE_KEYS.MANUAL_SLOTS, JSON.stringify(slots));
+      openSaveModal();
+    }
+
+    function loadManualSlot(slotNum) {
+      const slots = getManualSlots();
+      if (!slots[slotNum]) return;
+      gameState = slots[slotNum];
+      closeSaveModal();
+      document.getElementById('view-creation').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      renderGame();
+    }
+
+    function loadFromSlot(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        gameState = JSON.parse(raw);
+        document.getElementById('view-creation').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+        renderGame();
+      } catch (e) {}
+    }
+
+    function confirmNewGame() {
+      if (!gameState) {
+        document.getElementById('view-game').classList.add('hidden');
+        document.getElementById('view-creation').classList.remove('hidden');
+        return;
+      }
+      showToast(
+        'Return to Investigator Creation?',
+        'Your persistent Case Tracker discoveries remain saved, and your auto-save stays available.',
+        [
+          { label: 'Keep Playing', cls: 'bg-slate-800 text-slate-200', fn: closeToast },
+          {
+            label: 'New Run',
+            cls: 'bg-crimson text-white font-bold',
+            fn: () => {
+              closeToast();
+              document.getElementById('view-game').classList.add('hidden');
+              document.getElementById('view-creation').classList.remove('hidden');
+              checkAutoResumeButton();
+            }
+          }
+        ]
+      );
+    }
+
+    function showToast(title, body, actions) {
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      const actEl = document.getElementById('toast-actions');
+      actEl.innerHTML = '';
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2 rounded-xl text-xs ${a.cls}`;
+        btn.textContent = a.label;
+        btn.onclick = a.fn;
+        actEl.appendChild(btn);
+      });
+      document.getElementById('toast-modal').classList.remove('hidden');
+    }
+
+    function closeToast() {
+      document.getElementById('toast-modal').classList.add('hidden');
+    }
+
+    function checkAutoResumeButton() {
+      const btn = document.getElementById('btn-resume-auto');
+      if (!btn) return;
+      if (localStorage.getItem(STORAGE_KEYS.AUTO_STATE)) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       10. AMBIENT SNOW PARTICLE CANVAS & BOOTSTRAP
+       ========================================================================== */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2.2,
+        vy: 0.4 + Math.random() * 0.9,
+        vx: -0.25 + Math.random() * 0.5
+      }));
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+        flakes.forEach(f => {
+          f.x += f.vx;
+          f.y += f.vy;
+          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnowCanvas();
+      renderArchetypeCards();
+      handleNameInput();
+      updateHeaderTrackerPill();
+      checkAutoResumeButton();
+    });
+  </script>
+</body>
+</html>
